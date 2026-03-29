@@ -1,0 +1,1093 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "create",
+        "databaseId": 1,
+        "tableId": 33,
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 280,
+              "fieldValue": "={{ $('Formata2').item.json.whatsapp_formatado }}"
+            },
+            {
+              "fieldId": 281,
+              "fieldValue": "={{ $('SET3').item.json.first_name }}"
+            },
+            {
+              "fieldId": 284,
+              "fieldValue": "true"
+            },
+            {
+              "fieldId": 285,
+              "fieldValue": "paid"
+            },
+            {
+              "fieldId": 293,
+              "fieldValue": "fb"
+            }
+          ]
+        }
+      },
+      "id": "873c73eb-c599-4c29-b87b-fdfc453335f0",
+      "name": "ADD Cliente2",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        0,
+        176
+      ],
+      "credentials": {
+        "baserowApi": {
+          "id": "b6zleo8ZofUzfVlO",
+          "name": "Local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1289e5a3-31e6-4104-8334-c43e93ef34a1",
+              "name": "phone",
+              "value": "={{ $json.body.customer.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "ef82c704-1ef6-4213-85cb-e78cd6e7ea8d",
+              "name": "first_name",
+              "value": "={{ $json.body.customer.name.split(\" \")[0] }}",
+              "type": "string"
+            },
+            {
+              "id": "02444f43-728f-451c-90b4-777d8de90d8e",
+              "name": "status",
+              "value": "={{ $json.body.status }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c7a41b72-80e3-4214-af1e-f7b65752bb68",
+      "name": "SET3",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -880,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "databaseId": 1,
+        "tableId": 33,
+        "rowId": "={{ $('Get many rows4').item.json.id }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 280,
+              "fieldValue": "={{ $('Formata3').item.json.whatsapp_formatado }}"
+            },
+            {
+              "fieldId": 281,
+              "fieldValue": "={{ $('SET3').item.json.first_name }}"
+            },
+            {
+              "fieldId": 282,
+              "fieldValue": "true"
+            },
+            {
+              "fieldId": 285,
+              "fieldValue": "={{ $('SET3').item.json.status }}"
+            },
+            {
+              "fieldId": 286,
+              "fieldValue": "={{ $('Payt Hydra').item.json.body.transaction.pix_url }}"
+            },
+            {
+              "fieldId": 291,
+              "fieldValue": "ativo"
+            },
+            {
+              "fieldId": 293,
+              "fieldValue": "fb"
+            },
+            {
+              "fieldId": "CAMPO_NUMERO_USADO",
+              "fieldValue": "={{ $('Dispatcher').item.json.numero_usado }}"
+            }
+          ]
+        }
+      },
+      "id": "fcb1a9ed-5fc1-4e68-b77e-9ceb1bacb9e7",
+      "name": "ADD BASEROW6",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        1616,
+        400
+      ],
+      "credentials": {
+        "baserowApi": {
+          "id": "b6zleo8ZofUzfVlO",
+          "name": "Local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "02e59623-2e87-4a38-962d-8b19af32d7c2",
+              "leftValue": "={{ $json.phone.length }}",
+              "rightValue": 8,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6612bf37-0bcb-45e1-a6f0-761fb8fe3325",
+      "name": "Maior que 8?1",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -192,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function processPhoneNumber(inputPhone) {\n  if (!inputPhone) {\n    throw new Error('Número de telefone não fornecido');\n  }\n\n  // Limpa o número de telefone\n  let phone = inputPhone.replace(/[\\s()-]/g, '');\n  \n  let ddi = '';\n  let ddd = '';\n  let nationalNumber = '';\n  let whatsapp_formatado = '';\n\n  // Função auxiliar para formatar o número final\n  function formatFinalNumber(ddi, ddd, number) {\n    return `${ddi}${ddd}${number}`;\n  }\n\n  // Detecta o DDI\n  if (phone.startsWith('+')) {\n    ddi = '+' + phone.slice(1, 4); // Assume DDI de até 3 dígitos\n    phone = phone.slice(ddi.length);\n  } else if (phone.startsWith('00')) {\n    ddi = '+' + phone.slice(2, 5);\n    phone = phone.slice(ddi.length + 1);\n  } else if (phone.length >= 10 && phone.length <= 11) {\n    ddi = '+55'; // Assume número brasileiro\n  } else {\n    // Tenta detectar DDI com base no comprimento e primeiros dígitos\n    const possibleDDI = phone.slice(0, 3);\n    if (['1', '7', '20', '27', '30', '31', '32', '33', '34', '36', '39', '40', '41', '43', '44', '45', '46', '47', '48', '49', '51', '52', '53', '54', '55', '56', '57', '58', '60', '61', '62', '63', '64', '65', '66', '81', '82', '84', '86', '90', '91', '92', '93', '94', '95', '98'].includes(possibleDDI.slice(0, 2))) {\n      ddi = '+' + possibleDDI.slice(0, 2);\n      phone = phone.slice(2);\n    } else if (['212', '213', '216', '218', '220', '221', '222', '223', '224', '225', '226', '227', '228', '229', '230', '231', '232', '233', '234', '235', '236', '237', '238', '239', '240', '241', '242', '243', '244', '245', '246', '247', '248', '249', '250', '251', '252', '253', '254', '255', '256', '257', '258', '260', '261', '262', '263', '264', '265', '266', '267', '268', '269', '290', '291', '297', '298', '299'].includes(possibleDDI)) {\n      ddi = '+' + possibleDDI;\n      phone = phone.slice(3);\n    } else {\n      ddi = '+' + possibleDDI.slice(0, 1);\n      phone = phone.slice(1);\n    }\n  }\n\n  // Tratamento específico por país\n  switch (ddi) {\n    case '+55': // Brasil\n      ddd = phone.slice(0, 2);\n      nationalNumber = phone.slice(2);\n      if (nationalNumber.length === 8) {\n        nationalNumber = '9' + nationalNumber;\n      }\n      break;\n    case '+1': // EUA e Canadá\n      ddd = phone.slice(0, 3);\n      nationalNumber = phone.slice(3);\n      break;\n    case '+44': // Reino Unido\n      if (phone.startsWith('7') || phone.startsWith('8') || phone.startsWith('9')) {\n        ddd = '';\n        nationalNumber = phone;\n      } else {\n        ddd = phone.slice(0, 3);\n        nationalNumber = phone.slice(3);\n      }\n      break;\n    case '+33': // França\n      if (phone.startsWith('6') || phone.startsWith('7')) {\n        ddd = phone.slice(0, 1);\n        nationalNumber = phone.slice(1);\n      } else {\n        ddd = phone.slice(0, 2);\n        nationalNumber = phone.slice(2);\n      }\n      break;\n    case '+49': // Alemanha\n      if (phone.startsWith('15') || phone.startsWith('16') || phone.startsWith('17')) {\n        ddd = phone.slice(0, 2);\n        nationalNumber = phone.slice(2);\n      } else {\n        ddd = phone.slice(0, 3);\n        nationalNumber = phone.slice(3);\n      }\n      break;\n    default: // Outros países\n      if (phone.length > 8) {\n        ddd = phone.slice(0, 2);\n        nationalNumber = phone.slice(2);\n      } else {\n        ddd = '';\n        nationalNumber = phone;\n      }\n  }\n\n  whatsapp_formatado = formatFinalNumber(ddi, ddd, nationalNumber);\n\n  return {\n    ddi,\n    ddd,\n    phone: nationalNumber,\n    whatsapp_formatado,\n  };\n}\n\n// Processamento do número de telefone\nconst result = processPhoneNumber(items[0].json.phone);\n\n// Retorno no formato esperado pelo n8n\nreturn [{ json: result }];"
+      },
+      "id": "49301f34-c0ad-4c33-9830-5f68e4c62239",
+      "name": "Formata2",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -672,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function processPhoneNumber(inputPhone) {\n  if (!inputPhone) {\n    throw new Error('Número de telefone não fornecido');\n  }\n\n  // Limpa o número de telefone\n  let phone = inputPhone.replace(/[\\s()-]/g, '');\n  \n  let ddi = '';\n  let ddd = '';\n  let nationalNumber = '';\n  let whatsapp_formatado = '';\n\n  // Função auxiliar para formatar o número final\n  function formatFinalNumber(ddi, ddd, number) {\n    return `${ddi}${ddd}${number}`;\n  }\n\n  // Detecta o DDI\n  if (phone.startsWith('+')) {\n    ddi = '+' + phone.slice(1, 4); // Assume DDI de até 3 dígitos\n    phone = phone.slice(ddi.length);\n  } else if (phone.startsWith('00')) {\n    ddi = '+' + phone.slice(2, 5);\n    phone = phone.slice(ddi.length + 1);\n  } else if (phone.length >= 10 && phone.length <= 11) {\n    ddi = '+55'; // Assume número brasileiro\n  } else {\n    // Tenta detectar DDI com base no comprimento e primeiros dígitos\n    const possibleDDI = phone.slice(0, 3);\n    if (['1', '7', '20', '27', '30', '31', '32', '33', '34', '36', '39', '40', '41', '43', '44', '45', '46', '47', '48', '49', '51', '52', '53', '54', '55', '56', '57', '58', '60', '61', '62', '63', '64', '65', '66', '81', '82', '84', '86', '90', '91', '92', '93', '94', '95', '98'].includes(possibleDDI.slice(0, 2))) {\n      ddi = '+' + possibleDDI.slice(0, 2);\n      phone = phone.slice(2);\n    } else if (['212', '213', '216', '218', '220', '221', '222', '223', '224', '225', '226', '227', '228', '229', '230', '231', '232', '233', '234', '235', '236', '237', '238', '239', '240', '241', '242', '243', '244', '245', '246', '247', '248', '249', '250', '251', '252', '253', '254', '255', '256', '257', '258', '260', '261', '262', '263', '264', '265', '266', '267', '268', '269', '290', '291', '297', '298', '299'].includes(possibleDDI)) {\n      ddi = '+' + possibleDDI;\n      phone = phone.slice(3);\n    } else {\n      ddi = '+' + possibleDDI.slice(0, 1);\n      phone = phone.slice(1);\n    }\n  }\n\n  // Tratamento específico por país\n  switch (ddi) {\n    case '+55': // Brasil\n      ddd = phone.slice(0, 2);\n      nationalNumber = phone.slice(2);\n      if (nationalNumber.length === 8) {\n        nationalNumber = '9' + nationalNumber;\n      }\n      break;\n    case '+1': // EUA e Canadá\n      ddd = phone.slice(0, 3);\n      nationalNumber = phone.slice(3);\n      break;\n    case '+44': // Reino Unido\n      if (phone.startsWith('7') || phone.startsWith('8') || phone.startsWith('9')) {\n        ddd = '';\n        nationalNumber = phone;\n      } else {\n        ddd = phone.slice(0, 3);\n        nationalNumber = phone.slice(3);\n      }\n      break;\n    case '+33': // França\n      if (phone.startsWith('6') || phone.startsWith('7')) {\n        ddd = phone.slice(0, 1);\n        nationalNumber = phone.slice(1);\n      } else {\n        ddd = phone.slice(0, 2);\n        nationalNumber = phone.slice(2);\n      }\n      break;\n    case '+49': // Alemanha\n      if (phone.startsWith('15') || phone.startsWith('16') || phone.startsWith('17')) {\n        ddd = phone.slice(0, 2);\n        nationalNumber = phone.slice(2);\n      } else {\n        ddd = phone.slice(0, 3);\n        nationalNumber = phone.slice(3);\n      }\n      break;\n    default: // Outros países\n      if (phone.length > 8) {\n        ddd = phone.slice(0, 2);\n        nationalNumber = phone.slice(2);\n      } else {\n        ddd = '';\n        nationalNumber = phone;\n      }\n  }\n\n  whatsapp_formatado = formatFinalNumber(ddi, ddd, nationalNumber);\n\n  return {\n    ddi,\n    ddd,\n    phone: nationalNumber,\n    whatsapp_formatado,\n  };\n}\n\n// Processamento do número de telefone\nconst result = processPhoneNumber(items[0].json.phone);\n\n// Retorno no formato esperado pelo n8n\nreturn [{ json: result }];"
+      },
+      "id": "0e61fce7-3528-4d11-a0d2-8d924d548526",
+      "name": "Formata3",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -416,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 12,
+        "unit": "minutes"
+      },
+      "id": "60f38c22-997c-44ac-983a-98a95fdc4873",
+      "name": "12 min2",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        400
+      ],
+      "webhookId": "d88db520-f9c6-41b9-b0bd-6bc0909b920b"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "paid",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "0c7f79ad-f00e-4f93-b04d-7c6b2aa1a421"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Aprovada"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "2135e86a-26f2-4d3d-9b57-3cf8a14865b4",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "lost_cart",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Abandono"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "09d4c6de-cb15-42fe-805b-dc9f22879890",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "waiting_payment",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Pix Gerado"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ee42beb3-d206-4fdc-95fd-0494ec33be15",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "canceled",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Cancelado"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "11ca6cb8-61bb-4b53-b459-5e7e24f363b6",
+      "name": "Evento3",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -672,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "phoneNumberId": "1068615419662862",
+        "recipientPhoneNumber": "={{ $('Formata3').item.json.whatsapp_formatado }}",
+        "template": "saudacao_01|pt_BR",
+        "components": {
+          "component": [
+            {
+              "bodyParameters": {
+                "parameter": [
+                  {
+                    "text": "={{ $('SET3').first().json.first_name }}"
+                  },
+                  {
+                    "text": "Vi que você assistiu todo meu aulão completo, mas não entrou no *Império da Renda Academy*"
+                  },
+                  {
+                    "text": "E é por isso que estou enviando essa mensagem, pra te mandar um *Super Presente Especial* por ter assistido o aulão até o fim…"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "id": "1891a041-d294-4db1-bc7f-7bb43aada34a",
+      "name": "Enviar Template4",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        1424,
+        352
+      ],
+      "webhookId": "6824c1a8-c306-4693-8719-d7b1bcd3a42c",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "4mdXtcivfjagek4a",
+          "name": "Zap - Paola Lellis - Recuperação"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "databaseId": 1,
+        "tableId": 33,
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 280,
+              "fieldValue": "={{ $('Formata3').item.json.whatsapp_formatado }}"
+            },
+            {
+              "fieldId": 281,
+              "fieldValue": "={{ $('SET3').item.json.first_name }}"
+            },
+            {
+              "fieldId": 285,
+              "fieldValue": "={{ $('SET3').item.json.status }}"
+            },
+            {
+              "fieldId": 293,
+              "fieldValue": "fb"
+            }
+          ]
+        }
+      },
+      "id": "efc37d3f-2c87-44cb-92d0-6624d0977e55",
+      "name": "ADD BASEROW7",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        32,
+        400
+      ],
+      "credentials": {
+        "baserowApi": {
+          "id": "b6zleo8ZofUzfVlO",
+          "name": "Local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "databaseId": 1,
+        "tableId": 33,
+        "limit": 1,
+        "additionalOptions": {
+          "filters": {
+            "fields": [
+              {
+                "field": 280,
+                "value": "={{ $('Formata3').item.json.whatsapp_formatado }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        416,
+        400
+      ],
+      "id": "51045a24-1693-473c-a66f-3d68e4b8d398",
+      "name": "Get many rows4",
+      "credentials": {
+        "baserowApi": {
+          "id": "b6zleo8ZofUzfVlO",
+          "name": "Local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "98165c14-6696-4001-baf5-d8dc38478fb1",
+              "leftValue": "={{ $json.buy }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "857cfd70-be17-46b8-bc0a-54137ec35f1f",
+              "leftValue": "={{ $json.send_message }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        624,
+        400
+      ],
+      "id": "8323968f-bad6-4647-bf4e-6f0d03ed47df",
+      "name": "If4"
+    },
+    {
+      "parameters": {
+        "databaseId": 1,
+        "tableId": 33,
+        "limit": 1,
+        "additionalOptions": {
+          "filters": {
+            "fields": [
+              {
+                "field": 280,
+                "value": "={{ $json.whatsapp_formatado }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        -496,
+        128
+      ],
+      "id": "a8d4f650-6c3b-40f8-a978-d9ef8fb4d8aa",
+      "name": "Get many rows5",
+      "alwaysOutputData": true,
+      "credentials": {
+        "baserowApi": {
+          "id": "b6zleo8ZofUzfVlO",
+          "name": "Local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "82b9d408-306e-49e0-af1a-241fb8992ad5",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -256,
+        128
+      ],
+      "id": "d92bf82d-3b05-4c19-9f82-541fe300c6fb",
+      "name": "If5"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "databaseId": 1,
+        "tableId": 33,
+        "rowId": "={{ $('Get many rows5').item.json.id }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 280,
+              "fieldValue": "={{ $('Formata2').item.json.whatsapp_formatado }}"
+            },
+            {
+              "fieldId": 281,
+              "fieldValue": "={{ $('SET3').item.json.first_name }}"
+            },
+            {
+              "fieldId": 285,
+              "fieldValue": "={{ $('SET3').item.json.status }}"
+            },
+            {
+              "fieldId": 291,
+              "fieldValue": "finalizado"
+            },
+            {
+              "fieldId": 293,
+              "fieldValue": "fb"
+            },
+            {
+              "fieldId": 284,
+              "fieldValue": "true"
+            }
+          ]
+        }
+      },
+      "id": "33909bf0-6da8-4580-b19b-9077fc00ea77",
+      "name": "ADD BASEROW8",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "baserowApi": {
+          "id": "b6zleo8ZofUzfVlO",
+          "name": "Local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "zap-ira-hydra-n8n",
+        "options": {}
+      },
+      "id": "26d609cd-3c5f-4ce0-a4b3-598da8e1910a",
+      "name": "Payt Hydra",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -1120,
+        416
+      ],
+      "webhookId": "9b4e81bc-5ffc-4148-a846-f2798709bfac"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Dispatcher Round-Robin\n// Alterna entre numero 0 e 1 baseado no timestamp\nconst indice = Math.floor(Date.now() / 1000) % 2;\n\nreturn [{\n  json: {\n    ...items[0].json,\n    numero_index: indice,\n    numero_usado: String(indice + 1)\n  }\n}];"
+      },
+      "parameters": {
+        "databaseId": 1,
+        "tableId": 33,
+        "limit": 500,
+        "additionalOptions": {}
+      },
+      "id": "f5e6d7c8-cont-agem-disp-arosbaserow",
+      "name": "Contagem Disparos",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        816,
+        416
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "baserowApi": {
+          "id": "b6zleo8ZofUzfVlO",
+          "name": "Local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================================\n// DISPATCHER — Seleciona numero com MENOR uso na ultima hora\n// ============================================================\n\n// Config dos numeros\nconst NUMEROS = [\n  { id: '1', nome: 'Paola Lellis - Recuperação' },\n  { id: '2', nome: 'Paola Lellis - Recuperação 02' },\n];\n\nconst MAX_POR_HORA = 200;\n\n// Pega todas as rows retornadas pelo node 'Contagem Disparos'\nconst rows = $('Contagem Disparos').all();\n\n// Filtra apenas registros da ultima hora\nconst umaHoraAtras = new Date(Date.now() - 60 * 60 * 1000);\n\n// Conta disparos por numero na ultima hora\nconst contagem = {};\nNUMEROS.forEach(n => { contagem[n.id] = 0; });\n\nfor (const row of rows) {\n  const created = row.json.created_on || row.json.order;\n  const numeroUsado = String(row.json.numero_usado || '');\n  \n  if (!numeroUsado || !NUMEROS.find(n => n.id === numeroUsado)) continue;\n  \n  if (created) {\n    const dataRow = new Date(created);\n    if (dataRow >= umaHoraAtras) {\n      contagem[numeroUsado] = (contagem[numeroUsado] || 0) + 1;\n    }\n  } else {\n    // Sem data, conta mesmo assim por seguranca\n    contagem[numeroUsado] = (contagem[numeroUsado] || 0) + 1;\n  }\n}\n\n// Filtra numeros que ainda estao dentro do limite\nconst disponiveis = NUMEROS\n  .filter(n => contagem[n.id] < MAX_POR_HORA)\n  .sort((a, b) => contagem[a.id] - contagem[b.id]);\n\n// Se todos no limite, usa o com menor contagem mesmo (fallback)\nconst selecionado = disponiveis.length > 0\n  ? disponiveis[0]\n  : NUMEROS.reduce((min, n) => contagem[n.id] < contagem[min.id] ? n : min, NUMEROS[0]);\n\nconst indice = parseInt(selecionado.id) - 1; // 0 ou 1\n\nreturn [{\n  json: {\n    numero_index: indice,\n    numero_usado: selecionado.id,\n    numero_nome: selecionado.nome,\n    contagem_num1: contagem['1'],\n    contagem_num2: contagem['2'],\n    limite_hora: MAX_POR_HORA,\n    rate_limited: disponiveis.length === 0,\n  }\n}];"
+      },
+      "id": "a1b2c3d4-disp-atch-er01-roundrobin01",
+      "name": "Dispatcher",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1016,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "rr-cond-num-0",
+                    "leftValue": "={{ $json.numero_index }}",
+                    "rightValue": 0,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Numero 1"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "rr-cond-num-1",
+                    "leftValue": "={{ $json.numero_index }}",
+                    "rightValue": 1,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Numero 2"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8cc92c78-c522-48ba-88d4-bd2c7c473cd4",
+      "name": "Switch20",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1216,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "phoneNumberId": "1031146780082904",
+        "recipientPhoneNumber": "={{ $('Formata3').item.json.whatsapp_formatado }}",
+        "template": "saudacao_01|pt_BR",
+        "components": {
+          "component": [
+            {
+              "bodyParameters": {
+                "parameter": [
+                  {
+                    "text": "={{ $('SET3').first().json.first_name }}"
+                  },
+                  {
+                    "text": "Vi que você assistiu todo meu aulão completo, mas não entrou no *Império da Renda Academy*"
+                  },
+                  {
+                    "text": "E é por isso que estou enviando essa mensagem, pra te mandar um *Super Presente Especial* por ter assistido o aulão até o fim…"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "id": "826598e0-c3f6-4916-b81c-5c5b7ce04605",
+      "name": "Enviar Template6",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        1424,
+        480
+      ],
+      "webhookId": "6824c1a8-c306-4693-8719-d7b1bcd3a42c",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "11GPJ8OOAqbqvCeW",
+          "name": "Zap - Paola Lellis - Recuperação 02"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "SET3": {
+      "main": [
+        [
+          {
+            "node": "Evento3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Maior que 8?1": {
+      "main": [
+        [
+          {
+            "node": "ADD BASEROW7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formata2": {
+      "main": [
+        [
+          {
+            "node": "Get many rows5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formata3": {
+      "main": [
+        [
+          {
+            "node": "Maior que 8?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "12 min2": {
+      "main": [
+        [
+          {
+            "node": "Get many rows4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evento3": {
+      "main": [
+        [
+          {
+            "node": "Formata2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Formata3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Formata3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Formata3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar Template4": {
+      "main": [
+        [
+          {
+            "node": "ADD BASEROW6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ADD BASEROW7": {
+      "main": [
+        [
+          {
+            "node": "12 min2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows4": {
+      "main": [
+        [
+          {
+            "node": "If4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If4": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Contagem Disparos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contagem Disparos": {
+      "main": [
+        [
+          {
+            "node": "Dispatcher",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dispatcher": {
+      "main": [
+        [
+          {
+            "node": "Switch20",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows5": {
+      "main": [
+        [
+          {
+            "node": "If5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If5": {
+      "main": [
+        [
+          {
+            "node": "ADD BASEROW8",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ADD Cliente2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Payt Hydra": {
+      "main": [
+        [
+          {
+            "node": "SET3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch20": {
+      "main": [
+        [
+          {
+            "node": "Enviar Template4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar Template6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar Template6": {
+      "main": [
+        [
+          {
+            "node": "ADD BASEROW6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Payt Hydra": [
+      {
+        "headers": {
+          "host": "api.hydramarkers.com",
+          "user-agent": "Payt Postback",
+          "content-length": "1842",
+          "content-type": "application/json",
+          "x-forwarded-for": "23.92.29.94",
+          "x-forwarded-host": "api.hydramarkers.com",
+          "x-forwarded-port": "443",
+          "x-forwarded-proto": "https",
+          "x-forwarded-server": "c0de64cf3d68",
+          "x-real-ip": "23.92.29.94",
+          "accept-encoding": "gzip"
+        },
+        "params": {},
+        "query": {},
+        "body": {
+          "integration_key": "dbf47eaeebc9b1d7d86abcc70e40402a",
+          "started_at": "2025-10-07 18:35:38.000000",
+          "updated_at": "2025-10-07 18:58:24.000000",
+          "seller_id": "4ZYGMM",
+          "test": false,
+          "type": "order",
+          "tangible": false,
+          "cart_id": "XNKVOBW",
+          "status": "waiting_payment",
+          "transaction_id": "K9Z53M8",
+          "customer": {
+            "name": "ALAN RS",
+            "fake_email": false,
+            "email": "allanrodrigo2203@gmail.com",
+            "doc": "23010449801",
+            "phone": "19981592807",
+            "ip": "2804:868:d046:6429:51c6:7c5a:c238:46c1",
+            "url": "https://app.payt.com.br/admin/clientes/NONXJD/edit",
+            "code": "NONXJD"
+          },
+          "product": {
+            "name": "Mentoria Império Da Renda Academy | Paola Lellis [297]",
+            "price": 29700,
+            "code": "LPO26K",
+            "sku": "495baafbd82258",
+            "type": "digital",
+            "quantity": 1
+          },
+          "link": {
+            "title": "Assinatura",
+            "sources": [],
+            "url": "https://payt.site/j8oCbZM",
+            "query_params": []
+          },
+          "transaction": {
+            "payment_method": "pix",
+            "payment_status": "waiting_payment",
+            "total_price": 29700,
+            "quantity": 1,
+            "modifiers": [],
+            "created_at": "2025-10-07 18:58:24",
+            "updated_at": "2025-10-07 18:58:24",
+            "expires_at": "2025-10-07 20:58:22",
+            "pix_url": "https://checkout.payt.com.br/obrigado/K9Z53M8",
+            "pix_code": "00020101021226820014br.gov.bcb.pix2560pix.stone.com.br/pix/v2/8899610b-cbcb-445a-8161-f8e78badb9965204000053039865406297.005802BR5925Payt Tecnologia E Educaca6014RIO DE JANEIRO62290525e18bb51c2d4e3735dbdcac3336304AE11"
+          },
+          "subscription": {
+            "code": "9OJPOO",
+            "plan_name": "Mentoria Império Da Renda Academy | Paola Lellis [297]",
+            "charges": 0,
+            "periodicity": "1 year",
+            "next_charge_at": "2025-10-07",
+            "status": "pending"
+          },
+          "commission": [
+            {
+              "name": "PAYT TECNOLOGIA E EDUCACAO DIGITAL LTDA",
+              "email": "contato@payt.com.br",
+              "type": "platform",
+              "amount": 1285
+            },
+            {
+              "name": "Paola Prado Santos",
+              "email": "paolapradosantos@gmail.com",
+              "type": "coproducer",
+              "amount": 568
+            },
+            {
+              "name": "HYDRA COMPANY DIGITAL",
+              "email": "contato.jdpcompany@gmail.com",
+              "type": "producer",
+              "amount": 27847
+            }
+          ]
+        },
+        "webhookUrl": "https://api.hydramarkers.com/webhook/zap-ira-hydra-n8n",
+        "executionMode": "production"
+      }
+    ]
+  },
+  "meta": {
+    "instanceId": "33738330930e3881dd5571eca013f36ddf8aab20e4ea5c1f2ebaf4a2b4668ac6"
+  }
+}

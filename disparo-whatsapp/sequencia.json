@@ -1,0 +1,6166 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "zapmgv01",
+        "options": {}
+      },
+      "id": "213bbb71-6bc2-4a8b-8a45-744f4723b5bb",
+      "name": "Chatwoot1",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -9264,
+        -928
+      ],
+      "webhookId": "42d5c7f3-df0e-47cd-852e-6fed01dc1320"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1de4932c-5fbc-45aa-b536-ec8f22420f83",
+              "name": "phone",
+              "value": "={{ $json.body.messages[0].sender.phone_number }}",
+              "type": "string"
+            },
+            {
+              "id": "d985ab24-9882-4ba2-a8a7-2e9826551a30",
+              "name": "chatwoot_id ",
+              "value": "={{ $json.body.messages[0].conversation_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8a969c57-41e3-480a-8662-af3c518bf96c",
+      "name": "SET",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -8928,
+        -928
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "eb35d0ad-cca5-43be-a244-84c168df74b3",
+              "leftValue": "={{ $json[\"buy\"] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "52f45c2e-7d9b-4b30-b1c1-142eec8f4f49",
+              "leftValue": "={{ $json[\"response\"] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "a5d2f804-2750-4113-8d91-35328c94a9af",
+      "name": "buy or response true?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -7088,
+        -912
+      ]
+    },
+    {
+      "parameters": {
+        "databaseId": 1,
+        "tableId": 37,
+        "limit": 1,
+        "additionalOptions": {
+          "filters": {
+            "fields": [
+              {
+                "field": 323,
+                "value": "={{ $json.phone }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "06c0ba1e-f572-4f84-948b-2f42c032fea3",
+      "name": "GET user",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        -8640,
+        -928
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "baserowApi": {
+          "id": "b6zleo8ZofUzfVlO",
+          "name": "Local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "databaseId": 1,
+        "tableId": 37,
+        "rowId": "={{ $json.id }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 328,
+              "fieldValue": "true"
+            },
+            {
+              "fieldId": 337,
+              "fieldValue": "1"
+            }
+          ]
+        }
+      },
+      "id": "042d2dea-1ceb-4b9a-9cee-a01a0dde4317",
+      "name": "Respondeu",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        -6480,
+        -1088
+      ],
+      "credentials": {
+        "baserowApi": {
+          "id": "b6zleo8ZofUzfVlO",
+          "name": "Local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "waiting_payment",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "164fb985-dee0-4765-ac69-1fdb371941b8"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "pix"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "62b9d3ed-9860-4412-8499-e3716435e2aa",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "lost_cart",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "abandonado"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "5850a723-04b0-46e6-b215-d64b9d5ed0e0",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "abandoned",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "abandonado"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "49815639-530a-4275-b433-494087599762",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "canceled",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "cartao"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "6d92fe8f-07ef-4827-9d12-d446738fcf35",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "refused",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "cartao"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d0eea885-0754-4d07-9603-5f0a1fa94058",
+      "name": "Evento",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -6064,
+        -896
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function processPhoneNumber(inputPhone) {\n  if (!inputPhone) {\n    throw new Error('Número de telefone não fornecido');\n  }\n\n  // Limpa o número de telefone\n  let phone = inputPhone.replace(/[\\s()-]/g, '');\n  \n  let ddi = '';\n  let ddd = '';\n  let nationalNumber = '';\n  let whatsapp_formatado = '';\n\n  // Função auxiliar para formatar o número final\n  function formatFinalNumber(ddi, ddd, number) {\n    return `${ddi}${ddd}${number}`;\n  }\n\n  // Detecta o DDI\n  if (phone.startsWith('+')) {\n    ddi = '+' + phone.slice(1, 4); // Assume DDI de até 3 dígitos\n    phone = phone.slice(ddi.length);\n  } else if (phone.startsWith('00')) {\n    ddi = '+' + phone.slice(2, 5);\n    phone = phone.slice(ddi.length + 1);\n  } else if (phone.length >= 10 && phone.length <= 11) {\n    ddi = '+55'; // Assume número brasileiro\n  } else {\n    // Tenta detectar DDI com base no comprimento e primeiros dígitos\n    const possibleDDI = phone.slice(0, 3);\n    if (['1', '7', '20', '27', '30', '31', '32', '33', '34', '36', '39', '40', '41', '43', '44', '45', '46', '47', '48', '49', '51', '52', '53', '54', '55', '56', '57', '58', '60', '61', '62', '63', '64', '65', '66', '81', '82', '84', '86', '90', '91', '92', '93', '94', '95', '98'].includes(possibleDDI.slice(0, 2))) {\n      ddi = '+' + possibleDDI.slice(0, 2);\n      phone = phone.slice(2);\n    } else if (['212', '213', '216', '218', '220', '221', '222', '223', '224', '225', '226', '227', '228', '229', '230', '231', '232', '233', '234', '235', '236', '237', '238', '239', '240', '241', '242', '243', '244', '245', '246', '247', '248', '249', '250', '251', '252', '253', '254', '255', '256', '257', '258', '260', '261', '262', '263', '264', '265', '266', '267', '268', '269', '290', '291', '297', '298', '299'].includes(possibleDDI)) {\n      ddi = '+' + possibleDDI;\n      phone = phone.slice(3);\n    } else {\n      ddi = '+' + possibleDDI.slice(0, 1);\n      phone = phone.slice(1);\n    }\n  }\n\n  // Tratamento específico por país\n  switch (ddi) {\n    case '+55': // Brasil\n      ddd = phone.slice(0, 2);\n      nationalNumber = phone.slice(2);\n      if (nationalNumber.length === 8) {\n        nationalNumber = '9' + nationalNumber;\n      }\n      break;\n    case '+1': // EUA e Canadá\n      ddd = phone.slice(0, 3);\n      nationalNumber = phone.slice(3);\n      break;\n    case '+44': // Reino Unido\n      if (phone.startsWith('7') || phone.startsWith('8') || phone.startsWith('9')) {\n        ddd = '';\n        nationalNumber = phone;\n      } else {\n        ddd = phone.slice(0, 3);\n        nationalNumber = phone.slice(3);\n      }\n      break;\n    case '+33': // França\n      if (phone.startsWith('6') || phone.startsWith('7')) {\n        ddd = phone.slice(0, 1);\n        nationalNumber = phone.slice(1);\n      } else {\n        ddd = phone.slice(0, 2);\n        nationalNumber = phone.slice(2);\n      }\n      break;\n    case '+49': // Alemanha\n      if (phone.startsWith('15') || phone.startsWith('16') || phone.startsWith('17')) {\n        ddd = phone.slice(0, 2);\n        nationalNumber = phone.slice(2);\n      } else {\n        ddd = phone.slice(0, 3);\n        nationalNumber = phone.slice(3);\n      }\n      break;\n    default: // Outros países\n      if (phone.length > 8) {\n        ddd = phone.slice(0, 2);\n        nationalNumber = phone.slice(2);\n      } else {\n        ddd = '';\n        nationalNumber = phone;\n      }\n  }\n\n  whatsapp_formatado = formatFinalNumber(ddi, ddd, nationalNumber);\n\n  return {\n    ddi,\n    ddd,\n    phone: nationalNumber,\n    whatsapp_formatado,\n  };\n}\n\n// Processamento do número de telefone\nconst result = processPhoneNumber(items[0].json.phone);\n\n// Retorno no formato esperado pelo n8n\nreturn [{ json: result }];"
+      },
+      "id": "20e87688-e881-4dcf-b27e-4deff12e58b4",
+      "name": "Formata4",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -7920,
+        -800
+      ]
+    },
+    {
+      "parameters": {
+        "databaseId": 1,
+        "tableId": 37,
+        "limit": 1,
+        "additionalOptions": {
+          "filters": {
+            "fields": [
+              {
+                "field": 323,
+                "value": "={{ $json.whatsapp_formatado }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "0a1421f1-1cbe-4ef6-aece-6f3bbe8faa82",
+      "name": "GET user1",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        -7664,
+        -800
+      ],
+      "alwaysOutputData": false,
+      "credentials": {
+        "baserowApi": {
+          "id": "b6zleo8ZofUzfVlO",
+          "name": "Local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7cffa6fa-6177-4b93-ac41-5c9e4bcd8f4c",
+              "name": "phone",
+              "value": "={{ $('Chatwoot1').item.json.body.messages[0].conversation.contact_inbox.source_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -8144,
+        -832
+      ],
+      "id": "7a4fcb4f-25ad-4d2c-80d4-be79f8955014",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b51aeb63-8656-48b3-912f-1ca5a1d9f309",
+              "name": "phone",
+              "value": "={{ $json.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "30f36de3-1a99-405b-910b-d6c020ad2322",
+              "name": "nome",
+              "value": "={{ $json.first_name }}",
+              "type": "string"
+            },
+            {
+              "id": "627b1721-9c9e-45fe-8065-c82fb922dc70",
+              "name": "trafego",
+              "value": "={{ $json.fonte_trafego.value }}",
+              "type": "string"
+            },
+            {
+              "id": "5a3bd4ec-f844-4ab6-9c54-35369e477863",
+              "name": "status",
+              "value": "={{ $json.status.value }}",
+              "type": "string"
+            },
+            {
+              "id": "afb110d5-8e6d-4db2-a24b-a45888acf811",
+              "name": "URL",
+              "value": "={{ $json.URL }}",
+              "type": "string"
+            },
+            {
+              "id": "a0c8f1ab-19c1-4e7d-a9aa-7f6568c993c5",
+              "name": "chatwoot_id",
+              "value": "={{ $('SET').item.json['chatwoot_id '] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -6496,
+        -896
+      ],
+      "id": "7f417aee-8c7d-4cf2-89a1-719e32b86906",
+      "name": "dados lead"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ea3ab387-5680-442c-a3ee-21ef5ee841c0",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -8400,
+        -928
+      ],
+      "id": "a9730ab2-fed0-4ddc-9dc7-471568715019",
+      "name": "cliente_existe?"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY",
+          "mode": "list",
+          "cachedResultName": "Mensagens Recuperação - MGV",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Página1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "id_evento",
+              "lookupValue": "abandono"
+            },
+            {
+              "lookupColumn": "id_fluxo",
+              "lookupValue": "mensagem_1"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -5184,
+        -976
+      ],
+      "id": "96d8f507-ba29-4d26-9799-b0ef785437b4",
+      "name": "busca_mensagens",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wxryfbKZKBMEfIYN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "ordem"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        -4800,
+        -880
+      ],
+      "id": "254901d1-91cc-40f8-99ce-36095632f936",
+      "name": "Sort"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -4592,
+        -880
+      ],
+      "id": "b8a8147e-3ccf-428d-9eae-34cc6ea8a344",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cb8f8377-b9f5-4411-a8ab-1cb49ab1ab67",
+              "leftValue": "={{ $json.tipo }}",
+              "rightValue": "texto",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -3968,
+        -624
+      ],
+      "id": "b5589454-0db1-4273-a1cc-2d7aa84c4bcc",
+      "name": "texto?"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url_midia }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -3728,
+        -608
+      ],
+      "id": "25fe39b9-5e55-4b1f-ae8e-dde98db1d373",
+      "name": "baixa_imagem"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://chatwoot.hydramarkers.com/api/v1/accounts/1/conversations/{{ $('dados lead').item.json.chatwoot_id }}/messages\n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "content",
+              "value": "={{ $json.conteudo.replace('(nome)', $('dados lead').first().json.nome) }}"
+            },
+            {
+              "name": "message_type",
+              "value": "outgoing"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -3728,
+        -784
+      ],
+      "id": "fc08a8f3-8868-405e-ae88-c267e22ed937",
+      "name": "envia_texto",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "s45d3DLcT9qmyEbc",
+          "name": "chatwoot_token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://chatwoot.hydramarkers.com/api/v1/accounts/1/conversations/{{ $('dados lead').item.json.chatwoot_id }}/messages\n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "attachments[]",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "content",
+              "value": "={{ $('texto?').item.json.conteudo }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -3520,
+        -608
+      ],
+      "id": "84ec15d9-0f42-4cd4-945c-c3c9e96183ab",
+      "name": "envia_imagem",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "s45d3DLcT9qmyEbc",
+          "name": "chatwoot_token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -3216,
+        -608
+      ],
+      "id": "3b432437-00ac-4146-8ad5-357d950297c4",
+      "name": "delay_mensagem",
+      "webhookId": "db107519-06fb-4813-995e-f570a24574df"
+    },
+    {
+      "parameters": {
+        "amount": 30,
+        "unit": "minutes"
+      },
+      "id": "2cd94fd4-6b02-4c3c-b851-4efdb6709d43",
+      "name": "30min",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -3152,
+        -912
+      ],
+      "webhookId": "f7743bf0-6c8f-40a9-aeef-a468291d9c50"
+    },
+    {
+      "parameters": {
+        "databaseId": 1,
+        "tableId": 37,
+        "limit": 1,
+        "additionalOptions": {
+          "filters": {
+            "fields": [
+              {
+                "field": 323,
+                "value": "={{ $('dados lead').item.json.phone }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "f08a14f6-8b92-4f6a-8a79-b228175786ef",
+      "name": "GET user27",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        -2944,
+        -912
+      ],
+      "alwaysOutputData": false,
+      "credentials": {
+        "baserowApi": {
+          "id": "b6zleo8ZofUzfVlO",
+          "name": "Local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "eb35d0ad-cca5-43be-a244-84c168df74b3",
+              "leftValue": "={{ $json[\"buy\"] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "f5e92ae3-b0dd-434b-a367-12ec5547273f",
+      "name": "buy?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2736,
+        -912
+      ]
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "ordem"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        -2176,
+        -896
+      ],
+      "id": "3b341abf-ce76-4f7d-b563-d6cd5660d117",
+      "name": "Sort1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -1968,
+        -896
+      ],
+      "id": "6cd2bd11-dc10-40c5-90c0-fd9648916c81",
+      "name": "Loop Over Items1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cb8f8377-b9f5-4411-a8ab-1cb49ab1ab67",
+              "leftValue": "={{ $json.tipo }}",
+              "rightValue": "texto",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1552,
+        -640
+      ],
+      "id": "1a82ab91-106f-4dd1-8ef5-adab541f642b",
+      "name": "texto?1"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url_midia }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1312,
+        -624
+      ],
+      "id": "dea24c2d-eae9-4fe4-a733-fa1c8512bfe2",
+      "name": "baixa_imagem1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://chatwoot.hydramarkers.com/api/v1/accounts/1/conversations/{{ $('dados lead').item.json.chatwoot_id }}/messages\n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "content",
+              "value": "={{ $json.conteudo.replace('(nome)', $('dados lead').first().json.nome) }}"
+            },
+            {
+              "name": "message_type",
+              "value": "outgoing"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1312,
+        -800
+      ],
+      "id": "75ab3833-7730-4b9c-bded-d9750d801ab2",
+      "name": "envia_texto1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "s45d3DLcT9qmyEbc",
+          "name": "chatwoot_token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://chatwoot.hydramarkers.com/api/v1/accounts/1/conversations/{{ $('dados lead').item.json.chatwoot_id }}/messages\n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "attachments[]",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "content",
+              "value": "={{ $('texto?1').item.json.conteudo }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1104,
+        -624
+      ],
+      "id": "4a4d16df-a420-4b72-8c01-f147d464d185",
+      "name": "envia_imagem1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "s45d3DLcT9qmyEbc",
+          "name": "chatwoot_token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -800,
+        -624
+      ],
+      "id": "f87fcf51-ff30-463f-ace0-410416220b85",
+      "name": "delay_mensagem1",
+      "webhookId": "db107519-06fb-4813-995e-f570a24574df"
+    },
+    {
+      "parameters": {
+        "databaseId": 1,
+        "tableId": 37,
+        "limit": 1,
+        "additionalOptions": {
+          "filters": {
+            "fields": [
+              {
+                "field": 323,
+                "value": "={{ $('dados lead').item.json.phone }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "21067f79-07a7-4e15-996f-0d46283a4803",
+      "name": "GET user28",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        -944
+      ],
+      "alwaysOutputData": false,
+      "credentials": {
+        "baserowApi": {
+          "id": "b6zleo8ZofUzfVlO",
+          "name": "Local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "eb35d0ad-cca5-43be-a244-84c168df74b3",
+              "leftValue": "={{ $json[\"buy\"] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "2d444da5-5af7-4aad-9427-77449a58826a",
+      "name": "buy?1",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -176,
+        -944
+      ]
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "ordem"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        464,
+        -928
+      ],
+      "id": "8e5ec004-dd3c-4a6b-9a19-32915be6b57c",
+      "name": "Sort2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        704,
+        -928
+      ],
+      "id": "2bd365b9-0bf1-4b19-b39a-0e2b7b422678",
+      "name": "Loop Over Items2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cb8f8377-b9f5-4411-a8ab-1cb49ab1ab67",
+              "leftValue": "={{ $json.tipo }}",
+              "rightValue": "texto",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        -672
+      ],
+      "id": "a35a4970-0fea-4f53-987e-0caf5d44a527",
+      "name": "texto?2"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url_midia }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1360,
+        -656
+      ],
+      "id": "f33291b1-aed9-43fb-956a-d8e9e7f387ce",
+      "name": "baixa_imagem2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://chatwoot.hydramarkers.com/api/v1/accounts/1/conversations/{{ $('dados lead').item.json.chatwoot_id }}/messages\n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "content",
+              "value": "={{ $json.conteudo.replace('(nome)', $('dados lead').first().json.nome) }}"
+            },
+            {
+              "name": "message_type",
+              "value": "outgoing"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1360,
+        -832
+      ],
+      "id": "c0877786-5fcd-41ee-ac46-2c0495232cd8",
+      "name": "envia_texto2",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "s45d3DLcT9qmyEbc",
+          "name": "chatwoot_token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://chatwoot.hydramarkers.com/api/v1/accounts/1/conversations/{{ $('dados lead').item.json.chatwoot_id }}/messages\n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "attachments[]",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "content",
+              "value": "={{ $('texto?2').item.json.conteudo }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1568,
+        -656
+      ],
+      "id": "84c82c82-d658-4cca-a7df-df87495d1bb1",
+      "name": "envia_imagem2",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "s45d3DLcT9qmyEbc",
+          "name": "chatwoot_token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1872,
+        -656
+      ],
+      "id": "0a7032ec-0922-424b-b4ec-eba5a551d3c3",
+      "name": "delay_mensagem2",
+      "webhookId": "db107519-06fb-4813-995e-f570a24574df"
+    },
+    {
+      "parameters": {
+        "amount": 2,
+        "unit": "hours"
+      },
+      "id": "6350decb-8584-4934-a3e6-7a5a71afb839",
+      "name": "2h",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -592,
+        -944
+      ],
+      "webhookId": "f7743bf0-6c8f-40a9-aeef-a468291d9c50"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY",
+          "mode": "list",
+          "cachedResultName": "Mensagens Recuperação - MGV",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Página1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "id_evento",
+              "lookupValue": "cancelado"
+            },
+            {
+              "lookupColumn": "id_fluxo",
+              "lookupValue": "mensagem_1"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -5168,
+        -192
+      ],
+      "id": "aaee5659-4a1d-49dd-bb07-5943d11e2301",
+      "name": "busca_mensagens1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wxryfbKZKBMEfIYN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "ordem"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        -4768,
+        -192
+      ],
+      "id": "29c5c266-9bf0-4145-aa49-a9e13caa2760",
+      "name": "Sort3"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -4560,
+        -192
+      ],
+      "id": "e90f855a-37d8-47d6-853b-ba6416c1c395",
+      "name": "Loop Over Items3"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cb8f8377-b9f5-4411-a8ab-1cb49ab1ab67",
+              "leftValue": "={{ $json.tipo }}",
+              "rightValue": "texto",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -3936,
+        64
+      ],
+      "id": "67a245a1-fa0e-46d3-8c19-339b4265e070",
+      "name": "texto?3"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url_midia }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -3696,
+        80
+      ],
+      "id": "f32e02a3-769f-4f38-bfee-4755c4275c38",
+      "name": "baixa_imagem3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://chatwoot.hydramarkers.com/api/v1/accounts/1/conversations/{{ $('dados lead').item.json.chatwoot_id }}/messages\n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "content",
+              "value": "={{ $json.conteudo.replace('(nome)', $('dados lead').first().json.nome) }}"
+            },
+            {
+              "name": "message_type",
+              "value": "outgoing"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -3696,
+        -96
+      ],
+      "id": "300c7443-052e-43b8-aa12-dc11a5d7ef7b",
+      "name": "envia_texto3",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "s45d3DLcT9qmyEbc",
+          "name": "chatwoot_token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://chatwoot.hydramarkers.com/api/v1/accounts/1/conversations/{{ $('dados lead').item.json.chatwoot_id }}/messages\n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "attachments[]",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "content",
+              "value": "={{ $('texto?3').item.json.conteudo }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -3488,
+        80
+      ],
+      "id": "11380486-59b6-44ca-be0f-ac5fa3db7215",
+      "name": "envia_imagem3",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "s45d3DLcT9qmyEbc",
+          "name": "chatwoot_token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -3184,
+        80
+      ],
+      "id": "a6491290-b023-4def-a1b8-06629b503e06",
+      "name": "delay_mensagem3",
+      "webhookId": "db107519-06fb-4813-995e-f570a24574df"
+    },
+    {
+      "parameters": {
+        "amount": 30,
+        "unit": "minutes"
+      },
+      "id": "63cb3607-0260-4876-b21c-a61b37f9ef02",
+      "name": "30min1",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -3152,
+        -224
+      ],
+      "webhookId": "f7743bf0-6c8f-40a9-aeef-a468291d9c50"
+    },
+    {
+      "parameters": {
+        "databaseId": 1,
+        "tableId": 37,
+        "limit": 1,
+        "additionalOptions": {
+          "filters": {
+            "fields": [
+              {
+                "field": 323,
+                "value": "={{ $('dados lead').item.json.phone }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "cc8bb0e8-5cd0-4db7-806c-bc19574a34e2",
+      "name": "GET user29",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        -2944,
+        -224
+      ],
+      "alwaysOutputData": false,
+      "credentials": {
+        "baserowApi": {
+          "id": "b6zleo8ZofUzfVlO",
+          "name": "Local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "eb35d0ad-cca5-43be-a244-84c168df74b3",
+              "leftValue": "={{ $json[\"buy\"] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "aeb8c744-e6db-4808-99f2-37631968d4b0",
+      "name": "buy?2",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2736,
+        -224
+      ]
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "ordem"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        -2176,
+        -208
+      ],
+      "id": "ce193dcf-8bc5-4d53-a5c0-7bdfd6a915dc",
+      "name": "Sort4"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -1920,
+        -224
+      ],
+      "id": "7b674965-a2d1-4004-a336-95b76b137e23",
+      "name": "Loop Over Items4"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cb8f8377-b9f5-4411-a8ab-1cb49ab1ab67",
+              "leftValue": "={{ $json.tipo }}",
+              "rightValue": "texto",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1504,
+        32
+      ],
+      "id": "d8854ef0-2b73-4dd6-897e-96569d8dc70c",
+      "name": "texto?4"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url_midia }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1264,
+        48
+      ],
+      "id": "9e183590-33fb-4a2c-bf0c-7120f1d07283",
+      "name": "baixa_imagem4"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://chatwoot.hydramarkers.com/api/v1/accounts/1/conversations/{{ $('dados lead').item.json.chatwoot_id }}/messages\n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "content",
+              "value": "={{ $json.conteudo.replace('(nome)', $('dados lead').first().json.nome) }}"
+            },
+            {
+              "name": "message_type",
+              "value": "outgoing"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1264,
+        -128
+      ],
+      "id": "f76bc0ea-7101-48fc-b63d-bb3132c2b285",
+      "name": "envia_texto4",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "s45d3DLcT9qmyEbc",
+          "name": "chatwoot_token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://chatwoot.hydramarkers.com/api/v1/accounts/1/conversations/{{ $('dados lead').item.json.chatwoot_id }}/messages\n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "attachments[]",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "content",
+              "value": "={{ $('texto?4').item.json.conteudo }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1056,
+        48
+      ],
+      "id": "afd66cea-23e5-425d-8d4a-7a47d06fea77",
+      "name": "envia_imagem4",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "s45d3DLcT9qmyEbc",
+          "name": "chatwoot_token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -752,
+        48
+      ],
+      "id": "50165ed1-1a75-44d1-9d54-11d58fff0f73",
+      "name": "delay_mensagem4",
+      "webhookId": "db107519-06fb-4813-995e-f570a24574df"
+    },
+    {
+      "parameters": {
+        "databaseId": 1,
+        "tableId": 37,
+        "limit": 1,
+        "additionalOptions": {
+          "filters": {
+            "fields": [
+              {
+                "field": 323,
+                "value": "={{ $('dados lead').item.json.phone }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "b46ff138-71fc-49e9-a093-0048c6769cb4",
+      "name": "GET user30",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        -336,
+        -272
+      ],
+      "alwaysOutputData": false,
+      "credentials": {
+        "baserowApi": {
+          "id": "b6zleo8ZofUzfVlO",
+          "name": "Local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "eb35d0ad-cca5-43be-a244-84c168df74b3",
+              "leftValue": "={{ $json[\"buy\"] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "740c296b-0fa7-46fe-8826-aec0e86f1a2f",
+      "name": "buy?3",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -128,
+        -272
+      ]
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "ordem"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        752,
+        -256
+      ],
+      "id": "91e211aa-59cf-40f1-8dc3-526cff9761ad",
+      "name": "Sort5"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        992,
+        -256
+      ],
+      "id": "62ee6be6-44f2-402b-83be-2ce0c6a78538",
+      "name": "Loop Over Items5"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cb8f8377-b9f5-4411-a8ab-1cb49ab1ab67",
+              "leftValue": "={{ $json.tipo }}",
+              "rightValue": "texto",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1408,
+        0
+      ],
+      "id": "491f633c-dcbe-4486-93ae-981f63ab98dd",
+      "name": "texto?5"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url_midia }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1648,
+        16
+      ],
+      "id": "e4826413-057d-4eaf-b003-4a6930215bed",
+      "name": "baixa_imagem5"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://chatwoot.hydramarkers.com/api/v1/accounts/1/conversations/{{ $('dados lead').item.json.chatwoot_id }}/messages\n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "content",
+              "value": "={{ $json.conteudo.replace('(nome)', $('dados lead').first().json.nome) }}"
+            },
+            {
+              "name": "message_type",
+              "value": "outgoing"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1648,
+        -160
+      ],
+      "id": "9487b58b-e2ab-40dd-93f2-3c48213336d2",
+      "name": "envia_texto5",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "s45d3DLcT9qmyEbc",
+          "name": "chatwoot_token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://chatwoot.hydramarkers.com/api/v1/accounts/1/conversations/{{ $('dados lead').item.json.chatwoot_id }}/messages\n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "attachments[]",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "content",
+              "value": "={{ $('texto?5').item.json.conteudo }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1856,
+        16
+      ],
+      "id": "cf896119-d74b-4a6e-8c8f-8a496b482d9e",
+      "name": "envia_imagem5",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "s45d3DLcT9qmyEbc",
+          "name": "chatwoot_token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2160,
+        16
+      ],
+      "id": "1b6413c4-9bd9-450d-8b3b-e94f7de80626",
+      "name": "delay_mensagem5",
+      "webhookId": "db107519-06fb-4813-995e-f570a24574df"
+    },
+    {
+      "parameters": {
+        "amount": 2,
+        "unit": "hours"
+      },
+      "id": "afb38dfc-ad2b-466c-9e3c-016d41ae5247",
+      "name": "2h1",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -544,
+        -272
+      ],
+      "webhookId": "f7743bf0-6c8f-40a9-aeef-a468291d9c50"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY",
+          "mode": "list",
+          "cachedResultName": "Mensagens Recuperação - MGV",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Página1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "id_evento",
+              "lookupValue": "pix_gerado"
+            },
+            {
+              "lookupColumn": "id_fluxo",
+              "lookupValue": "mensagem_1"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -5200,
+        -1584
+      ],
+      "id": "6508a6c3-1214-47f6-8c1d-65baae1cdb15",
+      "name": "busca_mensagens2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wxryfbKZKBMEfIYN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "ordem"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        -4800,
+        -1584
+      ],
+      "id": "928930bb-b489-407b-b057-6620454f496b",
+      "name": "Sort6"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -4592,
+        -1584
+      ],
+      "id": "cd5e1156-af7c-4b57-9720-d6bd10ac1675",
+      "name": "Loop Over Items6"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cb8f8377-b9f5-4411-a8ab-1cb49ab1ab67",
+              "leftValue": "={{ $json.tipo }}",
+              "rightValue": "texto",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -4176,
+        -1328
+      ],
+      "id": "63e8322e-aa4f-4a3d-af7b-8ee472b5facd",
+      "name": "texto?6"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url_midia }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -3936,
+        -1312
+      ],
+      "id": "80692744-6ed0-4a78-a0d9-7a704b0708ff",
+      "name": "baixa_imagem6"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://chatwoot.hydramarkers.com/api/v1/accounts/1/conversations/{{ $('dados lead').item.json.chatwoot_id }}/messages\n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "content",
+              "value": "={{ $json.conteudo.replace('(nome)', $('dados lead').first().json.nome) }}"
+            },
+            {
+              "name": "message_type",
+              "value": "outgoing"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -3936,
+        -1488
+      ],
+      "id": "e7ebfd24-2bfe-487f-96e8-ee2c506bfa6b",
+      "name": "envia_texto6",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "s45d3DLcT9qmyEbc",
+          "name": "chatwoot_token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://chatwoot.hydramarkers.com/api/v1/accounts/1/conversations/{{ $('dados lead').item.json.chatwoot_id }}/messages\n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "attachments[]",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "content",
+              "value": "={{ $('texto?6').item.json.conteudo }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -3728,
+        -1312
+      ],
+      "id": "1e7d60f4-1e23-4ee8-95f8-d84005ca1b2c",
+      "name": "envia_imagem6",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "s45d3DLcT9qmyEbc",
+          "name": "chatwoot_token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -3424,
+        -1312
+      ],
+      "id": "4dc8f5ae-4390-4bd5-84e4-f63d52952c9b",
+      "name": "delay_mensagem6",
+      "webhookId": "db107519-06fb-4813-995e-f570a24574df"
+    },
+    {
+      "parameters": {
+        "amount": 30,
+        "unit": "minutes"
+      },
+      "id": "ae956976-cfd4-4682-b7be-96d6f8adbb03",
+      "name": "30min2",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -3344,
+        -1632
+      ],
+      "webhookId": "f7743bf0-6c8f-40a9-aeef-a468291d9c50"
+    },
+    {
+      "parameters": {
+        "databaseId": 1,
+        "tableId": 37,
+        "limit": 1,
+        "additionalOptions": {
+          "filters": {
+            "fields": [
+              {
+                "field": 323,
+                "value": "={{ $('dados lead').item.json.phone }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "180502c3-f5cc-4c0a-b436-3a4fcc81396f",
+      "name": "GET user31",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        -3136,
+        -1632
+      ],
+      "alwaysOutputData": false,
+      "credentials": {
+        "baserowApi": {
+          "id": "b6zleo8ZofUzfVlO",
+          "name": "Local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "eb35d0ad-cca5-43be-a244-84c168df74b3",
+              "leftValue": "={{ $json[\"buy\"] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "569d28c3-587b-4f18-93ff-4aa89dfdd221",
+      "name": "buy?4",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2928,
+        -1632
+      ]
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "ordem"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        -2096,
+        -1600
+      ],
+      "id": "8702285d-ed6c-4f04-9b4b-53cc482358f2",
+      "name": "Sort7"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -1792,
+        -1600
+      ],
+      "id": "ca322015-9e49-46bf-a0ae-452d122355f7",
+      "name": "Loop Over Items7"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cb8f8377-b9f5-4411-a8ab-1cb49ab1ab67",
+              "leftValue": "={{ $json.tipo }}",
+              "rightValue": "texto",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1376,
+        -1344
+      ],
+      "id": "fd5d1bc0-b7ce-42bd-9ada-3b937ecbd7b7",
+      "name": "texto?7"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url_midia }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1136,
+        -1328
+      ],
+      "id": "19447a97-668b-4a66-ae7a-0bbb908abeb2",
+      "name": "baixa_imagem7"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://chatwoot.hydramarkers.com/api/v1/accounts/1/conversations/{{ $('dados lead').item.json.chatwoot_id }}/messages\n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "content",
+              "value": "={{ $json.conteudo.replace('(nome)', $('dados lead').first().json.nome) }}"
+            },
+            {
+              "name": "message_type",
+              "value": "outgoing"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1136,
+        -1504
+      ],
+      "id": "3117cc10-1dea-47ad-9390-4774b31ca49d",
+      "name": "envia_texto7",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "s45d3DLcT9qmyEbc",
+          "name": "chatwoot_token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://chatwoot.hydramarkers.com/api/v1/accounts/1/conversations/{{ $('dados lead').item.json.chatwoot_id }}/messages\n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "attachments[]",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "content",
+              "value": "={{ $('texto?7').item.json.conteudo }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -928,
+        -1328
+      ],
+      "id": "0091aa92-c384-43fa-b7f1-eefd4c5afb81",
+      "name": "envia_imagem7",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "s45d3DLcT9qmyEbc",
+          "name": "chatwoot_token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -624,
+        -1328
+      ],
+      "id": "6685785b-9b3d-4ddc-9cf4-0daf1caae5c1",
+      "name": "delay_mensagem7",
+      "webhookId": "db107519-06fb-4813-995e-f570a24574df"
+    },
+    {
+      "parameters": {
+        "databaseId": 1,
+        "tableId": 37,
+        "limit": 1,
+        "additionalOptions": {
+          "filters": {
+            "fields": [
+              {
+                "field": 323,
+                "value": "={{ $('dados lead').item.json.phone }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "82db8395-c38c-4284-861e-d2396ab60244",
+      "name": "GET user32",
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        -1648
+      ],
+      "alwaysOutputData": false,
+      "credentials": {
+        "baserowApi": {
+          "id": "b6zleo8ZofUzfVlO",
+          "name": "Local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "eb35d0ad-cca5-43be-a244-84c168df74b3",
+              "leftValue": "={{ $json[\"buy\"] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "468d9a4f-dc83-4cc6-b343-5f31893ea4e4",
+      "name": "buy?5",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -192,
+        -1648
+      ]
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "ordem"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        432,
+        -1632
+      ],
+      "id": "9511273d-263f-44c1-9acc-6a3d3f0c4d59",
+      "name": "Sort8"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        672,
+        -1632
+      ],
+      "id": "480f15d6-38d9-4c06-8bc9-bdd5e7d28cf5",
+      "name": "Loop Over Items8"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cb8f8377-b9f5-4411-a8ab-1cb49ab1ab67",
+              "leftValue": "={{ $json.tipo }}",
+              "rightValue": "texto",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1088,
+        -1376
+      ],
+      "id": "28099ebb-18b4-474b-8f55-364651587b47",
+      "name": "texto?8"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url_midia }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1328,
+        -1360
+      ],
+      "id": "339d5342-c772-43a0-85ef-09b830d5e6cb",
+      "name": "baixa_imagem8"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://chatwoot.hydramarkers.com/api/v1/accounts/1/conversations/{{ $('dados lead').item.json.chatwoot_id }}/messages\n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "content",
+              "value": "={{ $json.conteudo.replace('(nome)', $('dados lead').first().json.nome) }}"
+            },
+            {
+              "name": "message_type",
+              "value": "outgoing"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1328,
+        -1536
+      ],
+      "id": "30224b5a-68a1-48b6-898e-02b8b65b6e83",
+      "name": "envia_texto8",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "s45d3DLcT9qmyEbc",
+          "name": "chatwoot_token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://chatwoot.hydramarkers.com/api/v1/accounts/1/conversations/{{ $('dados lead').item.json.chatwoot_id }}/messages\n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "attachments[]",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "content",
+              "value": "={{ $('texto?8').item.json.conteudo }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1536,
+        -1360
+      ],
+      "id": "de69bad2-f5b7-4645-b13f-dc0171c63343",
+      "name": "envia_imagem8",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "s45d3DLcT9qmyEbc",
+          "name": "chatwoot_token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1840,
+        -1360
+      ],
+      "id": "73d955ce-fc5d-473d-8e98-09d60133217d",
+      "name": "delay_mensagem8",
+      "webhookId": "db107519-06fb-4813-995e-f570a24574df"
+    },
+    {
+      "parameters": {
+        "amount": 2,
+        "unit": "hours"
+      },
+      "id": "1ce3b10d-6a55-45b2-bcce-ede4ea1653b6",
+      "name": "2h2",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -608,
+        -1648
+      ],
+      "webhookId": "f7743bf0-6c8f-40a9-aeef-a468291d9c50"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "databaseId": 1,
+        "tableId": 37,
+        "rowId": "={{ $('dados lead').item.json.id }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 389,
+              "fieldValue": "1"
+            },
+            {
+              "fieldId": 390,
+              "fieldValue": "cartao"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        -3360,
+        -224
+      ],
+      "id": "8adce0b6-877f-4e48-a36f-ad086658b6e6",
+      "name": "Update a row",
+      "credentials": {
+        "baserowApi": {
+          "id": "b6zleo8ZofUzfVlO",
+          "name": "Local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "databaseId": 1,
+        "tableId": 37,
+        "rowId": "={{ $('dados lead').item.json.id }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 389,
+              "fieldValue": "1"
+            },
+            {
+              "fieldId": 390,
+              "fieldValue": "abandonado"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        -3392,
+        -912
+      ],
+      "id": "9e610ca5-a1ed-4dab-bfeb-2cad37d92f50",
+      "name": "Update a row1",
+      "credentials": {
+        "baserowApi": {
+          "id": "b6zleo8ZofUzfVlO",
+          "name": "Local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "databaseId": 1,
+        "tableId": 37,
+        "rowId": "={{ $('dados lead').item.json.id }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 389,
+              "fieldValue": "1"
+            },
+            {
+              "fieldId": 390,
+              "fieldValue": "pix"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        -3616,
+        -1616
+      ],
+      "id": "38c2f2b9-f4da-4342-8e68-92702127a9c9",
+      "name": "Update a row2",
+      "credentials": {
+        "baserowApi": {
+          "id": "b6zleo8ZofUzfVlO",
+          "name": "Local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "databaseId": 1,
+        "tableId": 37,
+        "rowId": "={{ $('dados lead').item.json.id }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 389,
+              "fieldValue": "2"
+            },
+            {
+              "fieldId": 390,
+              "fieldValue": "pix"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        -784,
+        -1648
+      ],
+      "id": "a4177e2f-d075-4021-a97c-96896fc9242a",
+      "name": "Update a row3",
+      "credentials": {
+        "baserowApi": {
+          "id": "b6zleo8ZofUzfVlO",
+          "name": "Local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "databaseId": 1,
+        "tableId": 37,
+        "rowId": "={{ $('dados lead').item.json.id }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 389,
+              "fieldValue": "3"
+            },
+            {
+              "fieldId": 390,
+              "fieldValue": "pix"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        1712,
+        -1696
+      ],
+      "id": "ae335ac1-04c7-408c-85b8-cb21cccdcbb7",
+      "name": "Update a row4",
+      "credentials": {
+        "baserowApi": {
+          "id": "b6zleo8ZofUzfVlO",
+          "name": "Local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "databaseId": 1,
+        "tableId": 37,
+        "rowId": "={{ $('dados lead').item.json.id }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 389,
+              "fieldValue": "2"
+            },
+            {
+              "fieldId": 390,
+              "fieldValue": "abandonado"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        -800,
+        -944
+      ],
+      "id": "33b82567-936f-4a68-9f9e-d731c9cc7fd6",
+      "name": "Update a row5",
+      "credentials": {
+        "baserowApi": {
+          "id": "b6zleo8ZofUzfVlO",
+          "name": "Local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "databaseId": 1,
+        "tableId": 37,
+        "rowId": "={{ $('dados lead').item.json.id }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 389,
+              "fieldValue": "3"
+            },
+            {
+              "fieldId": 390,
+              "fieldValue": "abandonado"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        1872,
+        -992
+      ],
+      "id": "25bdf2fd-ff9f-44d8-b36a-79de771a4792",
+      "name": "Update a row6",
+      "credentials": {
+        "baserowApi": {
+          "id": "b6zleo8ZofUzfVlO",
+          "name": "Local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "databaseId": 1,
+        "tableId": 37,
+        "rowId": "={{ $('dados lead').item.json.id }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 389,
+              "fieldValue": "2"
+            },
+            {
+              "fieldId": 390,
+              "fieldValue": "cartao"
+            },
+            {
+              "fieldId": 391,
+              "fieldValue": "true"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        -752,
+        -272
+      ],
+      "id": "4c932c97-0b22-43cf-9a72-0631c20a5f4a",
+      "name": "Update a row7",
+      "credentials": {
+        "baserowApi": {
+          "id": "b6zleo8ZofUzfVlO",
+          "name": "Local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "databaseId": 1,
+        "tableId": 37,
+        "rowId": "={{ $('dados lead').item.json.id }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 389,
+              "fieldValue": "3"
+            },
+            {
+              "fieldId": 390,
+              "fieldValue": "cartao"
+            },
+            {
+              "fieldId": 391,
+              "fieldValue": "true"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        -320
+      ],
+      "id": "ac6ae7a2-936b-46ba-a518-05045306f8df",
+      "name": "Update a row8",
+      "credentials": {
+        "baserowApi": {
+          "id": "b6zleo8ZofUzfVlO",
+          "name": "Local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY",
+          "mode": "list",
+          "cachedResultName": "Mensagens Recuperação - MGV",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Página1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "id_evento",
+              "lookupValue": "abandono"
+            },
+            {
+              "lookupColumn": "id_fluxo",
+              "lookupValue": "mensagem_2"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -2352,
+        -976
+      ],
+      "id": "e4512ee5-eae8-47b1-88a5-4b0f5c8f65bf",
+      "name": "busca_mensagens3",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wxryfbKZKBMEfIYN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY",
+          "mode": "list",
+          "cachedResultName": "Mensagens Recuperação - MGV",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Página1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "id_evento",
+              "lookupValue": "abandono"
+            },
+            {
+              "lookupColumn": "id_fluxo",
+              "lookupValue": "mensagem_3"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        256,
+        -928
+      ],
+      "id": "6e158e72-1038-4243-ba9b-50d4d7d15482",
+      "name": "busca_mensagens4",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wxryfbKZKBMEfIYN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY",
+          "mode": "list",
+          "cachedResultName": "Mensagens Recuperação - MGV",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Página1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "id_evento",
+              "lookupValue": "pix_gerado"
+            },
+            {
+              "lookupColumn": "id_fluxo",
+              "lookupValue": "mensagem_2"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -2416,
+        -1696
+      ],
+      "id": "4addf7ff-9aa3-40fc-8d13-003850ec0fb4",
+      "name": "busca_mensagens5",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wxryfbKZKBMEfIYN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY",
+          "mode": "list",
+          "cachedResultName": "Mensagens Recuperação - MGV",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Página1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "id_evento",
+              "lookupValue": "pix_gerado"
+            },
+            {
+              "lookupColumn": "id_fluxo",
+              "lookupValue": "mensagem_3"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        240,
+        -1696
+      ],
+      "id": "da2ad2c7-af48-4b66-9a83-814bb8b2c6fc",
+      "name": "busca_mensagens6",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wxryfbKZKBMEfIYN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY",
+          "mode": "list",
+          "cachedResultName": "Mensagens Recuperação - MGV",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Página1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "id_evento",
+              "lookupValue": "cancelado"
+            },
+            {
+              "lookupColumn": "id_fluxo",
+              "lookupValue": "mensagem_2"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -2384,
+        -288
+      ],
+      "id": "cf77b134-8f04-4c46-949c-d63c4e709d61",
+      "name": "busca_mensagens7",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wxryfbKZKBMEfIYN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY",
+          "mode": "list",
+          "cachedResultName": "Mensagens Recuperação - MGV",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Página1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "id_evento",
+              "lookupValue": "cancelado"
+            },
+            {
+              "lookupColumn": "id_fluxo",
+              "lookupValue": "mensagem_3"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        480,
+        -336
+      ],
+      "id": "b53f219a-8dd4-4b12-8304-bfc1866a7e12",
+      "name": "busca_mensagens8",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wxryfbKZKBMEfIYN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -3728,
+        -928
+      ],
+      "id": "5963d77b-9a05-4081-bc3f-746b7b3f0e4b",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -3936,
+        -1616
+      ],
+      "id": "8f621e38-2f32-4257-8e0e-bd261c2eec0a",
+      "name": "Aggregate1"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -3696,
+        -224
+      ],
+      "id": "dd52714e-6de5-45dd-8ae4-25e703b0e04b",
+      "name": "Aggregate2"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -1264,
+        -272
+      ],
+      "id": "77ca983d-4651-425d-9270-bc58d8f68105",
+      "name": "Aggregate3"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -1312,
+        -944
+      ],
+      "id": "80d49e9b-0c6d-45b9-9d5d-ea04a825c7c1",
+      "name": "Aggregate4"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -1136,
+        -1648
+      ],
+      "id": "59097abb-f819-4b8e-932e-054b6f91491d",
+      "name": "Aggregate5"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        -1696
+      ],
+      "id": "265eb5b5-95a8-4071-b494-4a12081f56cc",
+      "name": "Aggregate6"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        -976
+      ],
+      "id": "11afa692-f302-4af2-8ece-e6fb95942801",
+      "name": "Aggregate7"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1664,
+        -320
+      ],
+      "id": "5180995e-898a-4ae3-b0fe-7e335b663654",
+      "name": "Aggregate8"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.fonte_trafego.value }}",
+                    "rightValue": "fb",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "df75a2b5-1af4-4acb-9e93-fbb3c5c3634e"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "fb"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e471ff59-dd32-44c3-a9e3-361116ec87e2",
+                    "leftValue": "={{ $json.fonte_trafego.value }}",
+                    "rightValue": "yt",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "yt"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -5504,
+        -880
+      ],
+      "id": "77e0dcc4-e848-4e4c-96c5-9062d9b25a94",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY",
+          "mode": "list",
+          "cachedResultName": "Mensagens Recuperação - MGV",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 521065508,
+          "mode": "list",
+          "cachedResultName": "Página2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit#gid=521065508"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "id_evento",
+              "lookupValue": "abandono"
+            },
+            {
+              "lookupColumn": "id_fluxo",
+              "lookupValue": "mensagem_1"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -5184,
+        -736
+      ],
+      "id": "4161bca5-035c-44b1-a4df-ab1fc3b446ed",
+      "name": "busca_mensagens9",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wxryfbKZKBMEfIYN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('dados lead').item.json.fonte_trafego.value }}",
+                    "rightValue": "fb",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "df75a2b5-1af4-4acb-9e93-fbb3c5c3634e"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "fb"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e471ff59-dd32-44c3-a9e3-361116ec87e2",
+                    "leftValue": "={{ $('dados lead').item.json.fonte_trafego.value }}",
+                    "rightValue": "yt",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "yt"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -2512,
+        -880
+      ],
+      "id": "959a6f06-0d90-4f3b-aec6-92c8b4a01b41",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY",
+          "mode": "list",
+          "cachedResultName": "Mensagens Recuperação - MGV",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 521065508,
+          "mode": "list",
+          "cachedResultName": "Página2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit#gid=521065508"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "id_evento",
+              "lookupValue": "abandono"
+            },
+            {
+              "lookupColumn": "id_fluxo",
+              "lookupValue": "mensagem_2"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -2368,
+        -768
+      ],
+      "id": "c272570b-5eee-4759-81ef-72ccd26df5d2",
+      "name": "busca_mensagens10",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wxryfbKZKBMEfIYN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('dados lead').item.json.fonte_trafego.value }}",
+                    "rightValue": "fb",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "df75a2b5-1af4-4acb-9e93-fbb3c5c3634e"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "fb"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e471ff59-dd32-44c3-a9e3-361116ec87e2",
+                    "leftValue": "={{ $('dados lead').item.json.fonte_trafego.value }}",
+                    "rightValue": "yt",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "yt"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        32,
+        -864
+      ],
+      "id": "d726adb7-b65b-4d92-a714-7bba6feb2722",
+      "name": "Switch2"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY",
+          "mode": "list",
+          "cachedResultName": "Mensagens Recuperação - MGV",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 521065508,
+          "mode": "list",
+          "cachedResultName": "Página2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit#gid=521065508"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "id_evento",
+              "lookupValue": "abandono"
+            },
+            {
+              "lookupColumn": "id_fluxo",
+              "lookupValue": "mensagem_3"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        256,
+        -752
+      ],
+      "id": "27dbccdc-8981-4c90-93df-13f24da11dc6",
+      "name": "busca_mensagens11",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wxryfbKZKBMEfIYN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.fonte_trafego.value }}",
+                    "rightValue": "fb",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "df75a2b5-1af4-4acb-9e93-fbb3c5c3634e"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "fb"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e471ff59-dd32-44c3-a9e3-361116ec87e2",
+                    "leftValue": "={{ $json.fonte_trafego.value }}",
+                    "rightValue": "yt",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "yt"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -5488,
+        -176
+      ],
+      "id": "86acd980-38bf-413a-924a-a92ef4434e14",
+      "name": "Switch3"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.fonte_trafego.value }}",
+                    "rightValue": "fb",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "df75a2b5-1af4-4acb-9e93-fbb3c5c3634e"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "fb"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e471ff59-dd32-44c3-a9e3-361116ec87e2",
+                    "leftValue": "={{ $json.fonte_trafego.value }}",
+                    "rightValue": "yt",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "yt"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -5424,
+        -1536
+      ],
+      "id": "6fbc1e1a-64de-4530-a551-d4e5870c3a85",
+      "name": "Switch4"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY",
+          "mode": "list",
+          "cachedResultName": "Mensagens Recuperação - MGV",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 521065508,
+          "mode": "list",
+          "cachedResultName": "Página2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit#gid=521065508"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "id_evento",
+              "lookupValue": "pix_gerado"
+            },
+            {
+              "lookupColumn": "id_fluxo",
+              "lookupValue": "mensagem_1"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -5200,
+        -1408
+      ],
+      "id": "44a0456a-543a-45a0-9a9b-7f79b825e3b5",
+      "name": "busca_mensagens12",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wxryfbKZKBMEfIYN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('dados lead').item.json.fonte_trafego.value }}",
+                    "rightValue": "fb",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "df75a2b5-1af4-4acb-9e93-fbb3c5c3634e"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "fb"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e471ff59-dd32-44c3-a9e3-361116ec87e2",
+                    "leftValue": "={{ $('dados lead').item.json.fonte_trafego.value }}",
+                    "rightValue": "yt",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "yt"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -2624,
+        -1616
+      ],
+      "id": "161b4211-cae8-4656-b97d-983c91cfe40c",
+      "name": "Switch5"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY",
+          "mode": "list",
+          "cachedResultName": "Mensagens Recuperação - MGV",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 521065508,
+          "mode": "list",
+          "cachedResultName": "Página2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit#gid=521065508"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "id_evento",
+              "lookupValue": "pix_gerado"
+            },
+            {
+              "lookupColumn": "id_fluxo",
+              "lookupValue": "mensagem_2"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -2400,
+        -1488
+      ],
+      "id": "bf3b3e5f-dc49-4be3-9577-2c1e19b37380",
+      "name": "busca_mensagens13",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wxryfbKZKBMEfIYN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('dados lead').item.json.fonte_trafego.value }}",
+                    "rightValue": "fb",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "df75a2b5-1af4-4acb-9e93-fbb3c5c3634e"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "fb"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e471ff59-dd32-44c3-a9e3-361116ec87e2",
+                    "leftValue": "={{ $('dados lead').item.json.fonte_trafego.value }}",
+                    "rightValue": "yt",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "yt"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        16,
+        -1616
+      ],
+      "id": "43ef6229-edbc-4f40-b0b2-e26d0917a571",
+      "name": "Switch6"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY",
+          "mode": "list",
+          "cachedResultName": "Mensagens Recuperação - MGV",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 521065508,
+          "mode": "list",
+          "cachedResultName": "Página2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit#gid=521065508"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "id_evento",
+              "lookupValue": "pix_gerado"
+            },
+            {
+              "lookupColumn": "id_fluxo",
+              "lookupValue": "mensagem_3"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        256,
+        -1520
+      ],
+      "id": "4d52b87b-404f-432e-a7ca-c1fd6737f0bb",
+      "name": "busca_mensagens14",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wxryfbKZKBMEfIYN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY",
+          "mode": "list",
+          "cachedResultName": "Mensagens Recuperação - MGV",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 521065508,
+          "mode": "list",
+          "cachedResultName": "Página2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit#gid=521065508"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "id_evento",
+              "lookupValue": "cancelado"
+            },
+            {
+              "lookupColumn": "id_fluxo",
+              "lookupValue": "mensagem_1"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -5168,
+        -16
+      ],
+      "id": "d0722f97-f4d3-48bb-afe9-0e8044e9cbc1",
+      "name": "busca_mensagens15",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wxryfbKZKBMEfIYN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('dados lead').item.json.fonte_trafego.value }}",
+                    "rightValue": "fb",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "df75a2b5-1af4-4acb-9e93-fbb3c5c3634e"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "fb"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e471ff59-dd32-44c3-a9e3-361116ec87e2",
+                    "leftValue": "={{ $('dados lead').item.json.fonte_trafego.value }}",
+                    "rightValue": "yt",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "yt"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -2512,
+        -208
+      ],
+      "id": "085d46d0-f92d-4611-a138-56f35b62db76",
+      "name": "Switch7"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY",
+          "mode": "list",
+          "cachedResultName": "Mensagens Recuperação - MGV",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 521065508,
+          "mode": "list",
+          "cachedResultName": "Página2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit#gid=521065508"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "id_evento",
+              "lookupValue": "cancelado"
+            },
+            {
+              "lookupColumn": "id_fluxo",
+              "lookupValue": "mensagem_2"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -2384,
+        -64
+      ],
+      "id": "e1538784-fa8f-4c50-8dae-001ed410d109",
+      "name": "busca_mensagens16",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wxryfbKZKBMEfIYN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('dados lead').item.json.fonte_trafego.value }}",
+                    "rightValue": "fb",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "df75a2b5-1af4-4acb-9e93-fbb3c5c3634e"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "fb"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e471ff59-dd32-44c3-a9e3-361116ec87e2",
+                    "leftValue": "={{ $('dados lead').item.json.fonte_trafego.value }}",
+                    "rightValue": "yt",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "yt"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        160,
+        -256
+      ],
+      "id": "4fc4892d-2ff2-4c33-8586-158eac4073be",
+      "name": "Switch8"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY",
+          "mode": "list",
+          "cachedResultName": "Mensagens Recuperação - MGV",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 521065508,
+          "mode": "list",
+          "cachedResultName": "Página2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OBVNwgCcX7WN5M21H5h3mB7YYROVXguwGNb-WdRweDY/edit#gid=521065508"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "id_evento",
+              "lookupValue": "cancelado"
+            },
+            {
+              "lookupColumn": "id_fluxo",
+              "lookupValue": "mensagem_3"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        -144
+      ],
+      "id": "4333a4a4-f933-453f-a7ec-7daec16665eb",
+      "name": "busca_mensagens17",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wxryfbKZKBMEfIYN",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Chatwoot1": {
+      "main": [
+        [
+          {
+            "node": "SET",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SET": {
+      "main": [
+        [
+          {
+            "node": "GET user",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "buy or response true?": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Respondeu",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "dados lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET user": {
+      "main": [
+        [
+          {
+            "node": "cliente_existe?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evento": {
+      "main": [
+        [
+          {
+            "node": "Switch4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formata4": {
+      "main": [
+        [
+          {
+            "node": "GET user1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET user1": {
+      "main": [
+        [
+          {
+            "node": "buy or response true?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Formata4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "dados lead": {
+      "main": [
+        [
+          {
+            "node": "Evento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cliente_existe?": {
+      "main": [
+        [
+          {
+            "node": "buy or response true?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca_mensagens": {
+      "main": [
+        [
+          {
+            "node": "Sort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "texto?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "texto?": {
+      "main": [
+        [
+          {
+            "node": "envia_texto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "baixa_imagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "baixa_imagem": {
+      "main": [
+        [
+          {
+            "node": "envia_imagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "envia_texto": {
+      "main": [
+        [
+          {
+            "node": "delay_mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "envia_imagem": {
+      "main": [
+        [
+          {
+            "node": "delay_mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "delay_mensagem": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "30min": {
+      "main": [
+        [
+          {
+            "node": "GET user27",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET user27": {
+      "main": [
+        [
+          {
+            "node": "buy?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "buy?": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [
+          {
+            "node": "Aggregate4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "texto?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "texto?1": {
+      "main": [
+        [
+          {
+            "node": "envia_texto1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "baixa_imagem1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "baixa_imagem1": {
+      "main": [
+        [
+          {
+            "node": "envia_imagem1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "envia_texto1": {
+      "main": [
+        [
+          {
+            "node": "delay_mensagem1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "envia_imagem1": {
+      "main": [
+        [
+          {
+            "node": "delay_mensagem1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "delay_mensagem1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET user28": {
+      "main": [
+        [
+          {
+            "node": "buy?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "buy?1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Switch2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort2": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items2": {
+      "main": [
+        [
+          {
+            "node": "Aggregate7",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "texto?2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "texto?2": {
+      "main": [
+        [
+          {
+            "node": "envia_texto2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "baixa_imagem2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "baixa_imagem2": {
+      "main": [
+        [
+          {
+            "node": "envia_imagem2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "envia_texto2": {
+      "main": [
+        [
+          {
+            "node": "delay_mensagem2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "envia_imagem2": {
+      "main": [
+        [
+          {
+            "node": "delay_mensagem2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "delay_mensagem2": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2h": {
+      "main": [
+        [
+          {
+            "node": "GET user28",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca_mensagens1": {
+      "main": [
+        [
+          {
+            "node": "Sort3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort3": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items3": {
+      "main": [
+        [
+          {
+            "node": "Aggregate2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "texto?3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "texto?3": {
+      "main": [
+        [
+          {
+            "node": "envia_texto3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "baixa_imagem3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "baixa_imagem3": {
+      "main": [
+        [
+          {
+            "node": "envia_imagem3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "envia_texto3": {
+      "main": [
+        [
+          {
+            "node": "delay_mensagem3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "envia_imagem3": {
+      "main": [
+        [
+          {
+            "node": "delay_mensagem3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "delay_mensagem3": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "30min1": {
+      "main": [
+        [
+          {
+            "node": "GET user29",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET user29": {
+      "main": [
+        [
+          {
+            "node": "buy?2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "buy?2": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Switch7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort4": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items4": {
+      "main": [
+        [
+          {
+            "node": "Aggregate3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "texto?4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "texto?4": {
+      "main": [
+        [
+          {
+            "node": "envia_texto4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "baixa_imagem4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "baixa_imagem4": {
+      "main": [
+        [
+          {
+            "node": "envia_imagem4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "envia_texto4": {
+      "main": [
+        [
+          {
+            "node": "delay_mensagem4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "envia_imagem4": {
+      "main": [
+        [
+          {
+            "node": "delay_mensagem4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "delay_mensagem4": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET user30": {
+      "main": [
+        [
+          {
+            "node": "buy?3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "buy?3": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Switch8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort5": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items5": {
+      "main": [
+        [
+          {
+            "node": "Aggregate8",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "texto?5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "texto?5": {
+      "main": [
+        [
+          {
+            "node": "envia_texto5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "baixa_imagem5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "baixa_imagem5": {
+      "main": [
+        [
+          {
+            "node": "envia_imagem5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "envia_texto5": {
+      "main": [
+        [
+          {
+            "node": "delay_mensagem5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "envia_imagem5": {
+      "main": [
+        [
+          {
+            "node": "delay_mensagem5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "delay_mensagem5": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2h1": {
+      "main": [
+        [
+          {
+            "node": "GET user30",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca_mensagens2": {
+      "main": [
+        [
+          {
+            "node": "Sort6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort6": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items6": {
+      "main": [
+        [
+          {
+            "node": "Aggregate1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "texto?6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "texto?6": {
+      "main": [
+        [
+          {
+            "node": "envia_texto6",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "baixa_imagem6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "baixa_imagem6": {
+      "main": [
+        [
+          {
+            "node": "envia_imagem6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "envia_texto6": {
+      "main": [
+        [
+          {
+            "node": "delay_mensagem6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "envia_imagem6": {
+      "main": [
+        [
+          {
+            "node": "delay_mensagem6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "delay_mensagem6": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "30min2": {
+      "main": [
+        [
+          {
+            "node": "GET user31",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET user31": {
+      "main": [
+        [
+          {
+            "node": "buy?4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "buy?4": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Switch5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort7": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items7": {
+      "main": [
+        [
+          {
+            "node": "Aggregate5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "texto?7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "texto?7": {
+      "main": [
+        [
+          {
+            "node": "envia_texto7",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "baixa_imagem7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "baixa_imagem7": {
+      "main": [
+        [
+          {
+            "node": "envia_imagem7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "envia_texto7": {
+      "main": [
+        [
+          {
+            "node": "delay_mensagem7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "envia_imagem7": {
+      "main": [
+        [
+          {
+            "node": "delay_mensagem7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "delay_mensagem7": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET user32": {
+      "main": [
+        [
+          {
+            "node": "buy?5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "buy?5": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Switch6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort8": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items8": {
+      "main": [
+        [
+          {
+            "node": "Aggregate6",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "texto?8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "texto?8": {
+      "main": [
+        [
+          {
+            "node": "envia_texto8",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "baixa_imagem8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "baixa_imagem8": {
+      "main": [
+        [
+          {
+            "node": "envia_imagem8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "envia_texto8": {
+      "main": [
+        [
+          {
+            "node": "delay_mensagem8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "envia_imagem8": {
+      "main": [
+        [
+          {
+            "node": "delay_mensagem8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "delay_mensagem8": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2h2": {
+      "main": [
+        [
+          {
+            "node": "GET user32",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a row": {
+      "main": [
+        []
+      ]
+    },
+    "Update a row1": {
+      "main": [
+        []
+      ]
+    },
+    "Update a row2": {
+      "main": [
+        []
+      ]
+    },
+    "Update a row3": {
+      "main": [
+        [
+          {
+            "node": "2h2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a row5": {
+      "main": [
+        [
+          {
+            "node": "2h",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a row7": {
+      "main": [
+        [
+          {
+            "node": "2h1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca_mensagens3": {
+      "main": [
+        [
+          {
+            "node": "Sort1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca_mensagens4": {
+      "main": [
+        [
+          {
+            "node": "Sort2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca_mensagens5": {
+      "main": [
+        [
+          {
+            "node": "Sort7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca_mensagens6": {
+      "main": [
+        [
+          {
+            "node": "Sort8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca_mensagens7": {
+      "main": [
+        [
+          {
+            "node": "Sort4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca_mensagens8": {
+      "main": [
+        [
+          {
+            "node": "Sort5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Update a row1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate1": {
+      "main": [
+        [
+          {
+            "node": "Update a row2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate2": {
+      "main": [
+        [
+          {
+            "node": "Update a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate3": {
+      "main": [
+        [
+          {
+            "node": "Update a row7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate4": {
+      "main": [
+        [
+          {
+            "node": "Update a row5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate5": {
+      "main": [
+        [
+          {
+            "node": "Update a row3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate6": {
+      "main": [
+        [
+          {
+            "node": "Update a row4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate7": {
+      "main": [
+        [
+          {
+            "node": "Update a row6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate8": {
+      "main": [
+        [
+          {
+            "node": "Update a row8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "busca_mensagens",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "busca_mensagens9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca_mensagens9": {
+      "main": [
+        [
+          {
+            "node": "Sort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "busca_mensagens3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "busca_mensagens10",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca_mensagens10": {
+      "main": [
+        [
+          {
+            "node": "Sort1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch2": {
+      "main": [
+        [
+          {
+            "node": "busca_mensagens4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "busca_mensagens11",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca_mensagens11": {
+      "main": [
+        [
+          {
+            "node": "Sort2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch3": {
+      "main": [
+        [
+          {
+            "node": "busca_mensagens1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "busca_mensagens15",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch4": {
+      "main": [
+        [
+          {
+            "node": "busca_mensagens2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "busca_mensagens12",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca_mensagens12": {
+      "main": [
+        [
+          {
+            "node": "Sort6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch5": {
+      "main": [
+        [
+          {
+            "node": "busca_mensagens5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "busca_mensagens13",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca_mensagens13": {
+      "main": [
+        [
+          {
+            "node": "Sort7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch6": {
+      "main": [
+        [
+          {
+            "node": "busca_mensagens6",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "busca_mensagens14",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca_mensagens14": {
+      "main": [
+        [
+          {
+            "node": "Sort8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca_mensagens15": {
+      "main": [
+        [
+          {
+            "node": "Sort3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch7": {
+      "main": [
+        [
+          {
+            "node": "busca_mensagens7",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "busca_mensagens16",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca_mensagens16": {
+      "main": [
+        [
+          {
+            "node": "Sort4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch8": {
+      "main": [
+        [
+          {
+            "node": "busca_mensagens8",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "busca_mensagens17",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca_mensagens17": {
+      "main": [
+        [
+          {
+            "node": "Sort5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Chatwoot1": [
+      {
+        "headers": {
+          "host": "api.hydramarkers.com",
+          "user-agent": "rest-client/2.1.0 (linux-musl x86_64) ruby/3.4.4p34",
+          "content-length": "1979",
+          "accept": "application/json",
+          "accept-encoding": "gzip;q=1.0,deflate;q=0.6,identity;q=0.3",
+          "content-type": "application/json",
+          "x-forwarded-for": "178.156.198.121",
+          "x-forwarded-host": "api.hydramarkers.com",
+          "x-forwarded-port": "443",
+          "x-forwarded-proto": "https",
+          "x-forwarded-server": "c0de64cf3d68",
+          "x-real-ip": "178.156.198.121"
+        },
+        "params": {},
+        "query": {},
+        "body": {
+          "additional_attributes": {},
+          "can_reply": true,
+          "channel": "Channel::Whatsapp",
+          "contact_inbox": {
+            "id": 7343,
+            "contact_id": 7026,
+            "inbox_id": 9,
+            "source_id": "5511953781434",
+            "created_at": "2025-10-17T17:43:18.838Z",
+            "updated_at": "2025-10-17T17:43:18.838Z",
+            "hmac_verified": false,
+            "pubsub_token": "7iRAaqyCVZtd9vo2EnbYdFwu"
+          },
+          "id": 4042,
+          "inbox_id": 9,
+          "messages": [
+            {
+              "id": 75011,
+              "content": "ACEITAR PRESENTE",
+              "account_id": 1,
+              "inbox_id": 9,
+              "conversation_id": 653,
+              "message_type": 0,
+              "created_at": 1760722998,
+              "updated_at": "2025-10-17T17:43:18.920Z",
+              "private": false,
+              "status": "sent",
+              "source_id": "wamid.HBgNNTUxMTk1Mzc4MTQzNBUCABIYFjNFQjAyNzAzNjFDOUIzNjE0RjMyMjQA",
+              "content_type": "text",
+              "content_attributes": {
+                "in_reply_to_external_id": null,
+                "in_reply_to": null
+              },
+              "sender_type": "Contact",
+              "sender_id": 7026,
+              "external_source_ids": {},
+              "additional_attributes": {},
+              "processed_message_content": "Aceito presente",
+              "sentiment": {},
+              "conversation": {
+                "assignee_id": 1,
+                "unread_count": 1,
+                "last_activity_at": 1760722998,
+                "contact_inbox": {
+                  "source_id": "5511953781434"
+                }
+              },
+              "sender": {
+                "additional_attributes": {},
+                "custom_attributes": {},
+                "email": null,
+                "id": 7026,
+                "identifier": null,
+                "name": "THIAGO SENA ",
+                "phone_number": "+557388940782",
+                "thumbnail": "",
+                "blocked": false,
+                "type": "contact"
+              }
+            }
+          ],
+          "labels": [],
+          "meta": {
+            "sender": {
+              "additional_attributes": {},
+              "custom_attributes": {},
+              "email": null,
+              "id": 7026,
+              "identifier": null,
+              "name": "Vinícius Goes ",
+              "phone_number": "+5511953781434",
+              "thumbnail": "",
+              "blocked": false,
+              "type": "contact"
+            },
+            "assignee": {
+              "id": 1,
+              "name": "Jeoacas",
+              "available_name": "Suporte",
+              "avatar_url": "",
+              "type": "user",
+              "availability_status": null,
+              "thumbnail": ""
+            },
+            "team": null,
+            "hmac_verified": false
+          },
+          "status": "open",
+          "custom_attributes": {},
+          "snoozed_until": null,
+          "unread_count": 1,
+          "first_reply_created_at": null,
+          "priority": null,
+          "waiting_since": 1760722998,
+          "agent_last_seen_at": 0,
+          "contact_last_seen_at": 0,
+          "last_activity_at": 1760722998,
+          "timestamp": 1760722998,
+          "created_at": 1760722998,
+          "updated_at": 1760722998.9226298,
+          "event": "automation_event.conversation_created"
+        },
+        "webhookUrl": "https://api.hydramarkers.com/webhook/zapira01",
+        "executionMode": "production"
+      }
+    ]
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "33738330930e3881dd5571eca013f36ddf8aab20e4ea5c1f2ebaf4a2b4668ac6"
+  }
+}

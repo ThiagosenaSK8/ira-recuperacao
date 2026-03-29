@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mensagem exclusiva para voce - Imperio da Renda Academy</title>
+<style>
+:root {
+  --pink-primary: #E91E8C;
+  --pink-light: #FFF0F7;
+  --pink-dark: #C2185B;
+  --gold: #D4A017;
+  --gold-light: #F5E6B8;
+  --white: #FFFFFF;
+  --gray-light: #F5F5F5;
+  --gray-text: #666666;
+  --bubble-bg: #E8F5E9;
+  --bubble-sender: #DCF8C6;
+  --shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: linear-gradient(135deg, var(--pink-light) 0%, var(--white) 50%, var(--gold-light) 100%);
+  min-height: 100vh;
+  padding-bottom: 90px;
+  color: #333;
+}
+.header {
+  background: linear-gradient(135deg, var(--pink-primary), var(--pink-dark));
+  padding: 20px 16px;
+  text-align: center;
+  color: var(--white);
+  box-shadow: var(--shadow);
+}
+.header-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--gold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  margin-bottom: 8px;
+  border: 3px solid var(--white);
+}
+.header h1 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.header p {
+  font-size: 13px;
+  opacity: 0.9;
+}
+.chat-container {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px 12px;
+}
+.greeting {
+  text-align: center;
+  padding: 16px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--pink-primary);
+}
+.bubble {
+  background: var(--white);
+  border-radius: 0 12px 12px 12px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  position: relative;
+  line-height: 1.55;
+  font-size: 15px;
+  word-wrap: break-word;
+}
+.bubble::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -8px;
+  width: 0;
+  height: 0;
+  border-top: 0 solid transparent;
+  border-bottom: 8px solid transparent;
+  border-right: 8px solid var(--white);
+}
+.bubble p { margin-bottom: 10px; }
+.bubble p:last-child { margin-bottom: 0; }
+.bubble img {
+  max-width: 100%;
+  border-radius: 8px;
+  margin: 8px 0;
+  display: block;
+}
+.bubble .timestamp {
+  text-align: right;
+  font-size: 11px;
+  color: #999;
+  margin-top: 6px;
+}
+.timer-box {
+  background: linear-gradient(135deg, #FFF3E0, #FFE0B2);
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  padding: 14px;
+  margin: 12px 0;
+  text-align: center;
+}
+.timer-box .timer-label {
+  font-size: 13px;
+  color: var(--gray-text);
+  margin-bottom: 6px;
+}
+.timer-box .timer-value {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--pink-primary);
+  font-variant-numeric: tabular-nums;
+}
+.sticky-cta {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 12px 16px;
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+  z-index: 100;
+  text-align: center;
+}
+.cta-btn {
+  display: inline-block;
+  width: 100%;
+  max-width: 400px;
+  padding: 16px 24px;
+  background: linear-gradient(135deg, var(--pink-primary), var(--pink-dark));
+  color: var(--white);
+  text-decoration: none;
+  border-radius: 50px;
+  font-size: 17px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 15px rgba(233,30,140,0.4);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+.opt-out {
+  text-align: center;
+  padding: 20px 16px 30px;
+  font-size: 12px;
+  color: #999;
+}
+.highlight-box {
+  background: linear-gradient(135deg, var(--pink-light), #FFF);
+  border-left: 4px solid var(--pink-primary);
+  border-radius: 0 8px 8px 0;
+  padding: 12px;
+  margin: 10px 0;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-avatar">👑</div>
+  <h1>Paola Lellis</h1>
+  <p>Mensagem exclusiva para voce</p>
+</div>
+
+<div class="chat-container">
+  <div class="greeting">Oi, <span id="nome-greeting">amiga</span>! 💕</div>
+
+  <div class="bubble">
+    <p><strong>Uruull Parabens</strong> <span class="nome-replace">amiga</span> 🥰🎉💰</p>
+    <p>Muito feliz que voce tenha aceitado meu SUPER PRESENTE..</p>
+    <p>Entao, eu vi que voce viu toda minha aula, quero te agradecer por isso...</p>
+    <p>Sei tambem que voce percebeu tudo que o <strong>Imperio da Renda Academy</strong> pode fazer na sua vida, pode ter certeza que ela vai acabar com todos os seus problemas por causa de dinheiro!</p>
+    <p><strong>Te dar uma vida melhor, junto das pessoas que voce ama, nao e mesmo?</strong> 🙌🏻</p>
+    <span class="timestamp">agora</span>
+  </div>
+
+  <div class="bubble">
+    <p>Mas eu ate entendo se voce ficou com alguma desconfianca, eu mesma ja passei por isso, ta muito complicado acreditar em algo hoje em dia na internet.. infelizmente. 😢</p>
+    <p>Por isso eu vou deixar aqui pra voce esse depoimento emocionante da minha aluna, uma Rainha dos Super Salarios do Google, a Ana Carolina, uma <strong>Mae solo</strong>, ex-faxineira; ela tava atolada em dividas, precisando muito arrumar uma rendinha extra, e gracas ao <strong>Imperio da Renda Academy</strong> hoje ela vive uma vida feliz, tranquila, lucrando de casa, sem aparecer, da uma olhada.. 👇👇🙏🙏</p>
+    <span class="timestamp">agora</span>
+  </div>
+
+  <div class="bubble">
+    <img src="https://raw.githubusercontent.com/ThiagosenaSK8/thumbs/refs/heads/main/rec_ira/01.jpg" alt="Depoimento Ana Carolina" loading="lazy">
+    <span class="timestamp">agora</span>
+  </div>
+
+  <div class="bubble">
+    <p>Pode ter certeza que entrar no <strong>Imperio da Renda Academy</strong> vai mudar sua vida, assim como mudou a da Ana, e varias outras mulheres pelo Brasil, que tambem tiveram a sorte de garantir o acesso e se tornarem <strong>Rainhas dos Super Salarios do Google</strong>... da uma olhada no resultado dessas Rainhas 👑 ⬇️⬇️</p>
+    <span class="timestamp">agora</span>
+  </div>
+
+  <div class="bubble">
+    <img src="https://raw.githubusercontent.com/ThiagosenaSK8/thumbs/refs/heads/main/rec_ira/02.jpg" alt="Resultados das Rainhas" loading="lazy">
+    <span class="timestamp">agora</span>
+  </div>
+
+  <div class="bubble">
+    <img src="https://raw.githubusercontent.com/ThiagosenaSK8/thumbs/refs/heads/main/rec_ira/03.jpg" alt="Mais resultados" loading="lazy">
+    <span class="timestamp">agora</span>
+  </div>
+
+  <div class="bubble">
+    <p>Pra voce nao perder essa <strong>oportunidade unica</strong>, eu vou garantir esse <strong>SUPER PRESENTE</strong> 🎁 pra voce: mais um <strong>DESCONTO de 38%</strong>, pra voce garantir sua vaga agora no <strong>Imperio da Renda!</strong> 😱</p>
+    <p>E nao e so isso, <strong>entrando hoje voce concorre a</strong>:</p>
+    <div class="highlight-box">
+      <p>💰💰 <strong>1 Pix Premiado de R$3.900!</strong></p>
+      <p>💸💸 <strong>+4 Pix Premiados de R$1.900 cada um!</strong></p>
+      <p>📱🎁 <strong>1 IPhone 17 Pro, Lacrado!</strong></p>
+    </div>
+    <span class="timestamp">agora</span>
+  </div>
+
+  <div class="bubble">
+    <img src="https://raw.githubusercontent.com/ThiagosenaSK8/thumbs/refs/heads/main/rec_ira/BANNER%20RECUPERA%C3%87%C3%83O.jpg" alt="Banner Premiacao" loading="lazy">
+    <span class="timestamp">agora</span>
+  </div>
+
+  <div class="bubble">
+    <p>Mas o, eu <strong>so posso deixar sua vaga reservada</strong> com desconto so <strong>por mais</strong>:</p>
+    <div class="timer-box">
+      <div class="timer-label">⏰ Sua vaga expira em:</div>
+      <div class="timer-value" id="countdown">25:00</div>
+    </div>
+    <p>Se voce nao finalizar nesse tempo sua vaga sera disponibilizada pra proxima <strong>Rainha</strong> no aguardo..</p>
+    <p><strong>Clica no link abaixo e aproveite seu DESCONTO DE 38%</strong> 👇👇👇</p>
+    <span class="timestamp">agora</span>
+  </div>
+</div>
+
+<div class="opt-out">
+  Nao quer mais receber mensagens? Responda SAIR no WhatsApp
+</div>
+
+<div class="sticky-cta">
+  <a href="https://imperiodarenda.com/crr1/cupom38OFF" class="cta-btn">🎁 QUERO MEU DESCONTO DE 38%</a>
+</div>
+
+<script>
+(function(){
+  var params = new URLSearchParams(window.location.search);
+  var nome = params.get('nome') || 'amiga';
+  document.getElementById('nome-greeting').textContent = nome;
+  var nomes = document.querySelectorAll('.nome-replace');
+  for(var i=0;i<nomes.length;i++) nomes[i].textContent = nome;
+
+  var total = 25*60;
+  var el = document.getElementById('countdown');
+  function tick(){
+    if(total<=0){el.textContent='00:00';return;}
+    total--;
+    var m=Math.floor(total/60), s=total%60;
+    el.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+  }
+  setInterval(tick,1000);
+})();
+</script>
+</body>
+</html>
