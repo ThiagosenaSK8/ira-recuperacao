@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mensagem exclusiva para voce - Imperio da Renda Academy</title>
+<style>
+:root {
+  --pink-primary: #E91E8C;
+  --pink-light: #FFF0F7;
+  --pink-dark: #C2185B;
+  --gold: #D4A017;
+  --gold-light: #F5E6B8;
+  --white: #FFFFFF;
+  --gray-text: #666666;
+  --shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: linear-gradient(135deg, var(--pink-light) 0%, var(--white) 50%, var(--gold-light) 100%);
+  min-height: 100vh; padding-bottom: 90px; color: #333;
+}
+.header {
+  background: linear-gradient(135deg, var(--pink-primary), var(--pink-dark));
+  padding: 20px 16px; text-align: center; color: var(--white);
+  box-shadow: var(--shadow);
+}
+.header-avatar {
+  width: 60px; height: 60px; border-radius: 50%; background: var(--gold);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 28px; margin-bottom: 8px; border: 3px solid var(--white);
+}
+.header h1 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.header p { font-size: 13px; opacity: 0.9; }
+.chat-container { max-width: 480px; margin: 0 auto; padding: 16px 12px; }
+.greeting {
+  text-align: center; padding: 16px;
+  font-size: 20px; font-weight: 700; color: var(--pink-primary);
+}
+.bubble {
+  background: var(--white); border-radius: 0 12px 12px 12px;
+  padding: 12px 14px; margin-bottom: 10px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  position: relative; line-height: 1.55; font-size: 15px;
+  word-wrap: break-word;
+}
+.bubble::before {
+  content: ''; position: absolute; top: 0; left: -8px;
+  width: 0; height: 0;
+  border-top: 0 solid transparent; border-bottom: 8px solid transparent;
+  border-right: 8px solid var(--white);
+}
+.bubble p { margin-bottom: 10px; }
+.bubble p:last-child { margin-bottom: 0; }
+.bubble img { max-width: 100%; border-radius: 8px; margin: 8px 0; display: block; }
+.bubble .timestamp { text-align: right; font-size: 11px; color: #999; margin-top: 6px; }
+.sticky-cta {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  padding: 12px 16px; background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(10px); box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+  z-index: 100; text-align: center;
+}
+.cta-btn {
+  display: inline-block; width: 100%; max-width: 400px;
+  padding: 16px 24px;
+  background: linear-gradient(135deg, var(--pink-primary), var(--pink-dark));
+  color: var(--white); text-decoration: none; border-radius: 50px;
+  font-size: 17px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.5px; box-shadow: 0 4px 15px rgba(233,30,140,0.4);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+.opt-out { text-align: center; padding: 20px 16px 30px; font-size: 12px; color: #999; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-avatar">👑</div>
+  <h1>Paola Lellis</h1>
+  <p>Mensagem exclusiva para voce</p>
+</div>
+
+<div class="chat-container">
+  <div class="greeting">Oi, <span id="nome-greeting">amiga</span>! 💕</div>
+
+  <div class="bubble">
+    <p><span class="nome-replace">amiga</span>, deixa eu abrir o jogo com voce! 🤯</p>
+    <p>Enquanto voce ta ai, trabalhando duro, se matando pra pagar as contas... tem mulheres comuns, iguais a voce que <strong>estao concluindo atividades bobas online</strong>, com apenas alguns cliques e recebendo os <strong>Super Salarios diarios</strong> de <strong>R$100</strong>, <strong>R$200</strong> e ate mais de <strong>R$300</strong> todos os dias, no PIX, de forma segura e automatica!</p>
+    <p>Essa atualizacao dos <strong>Super Salarios</strong> foi programada pelo time de engenheiros do proprio <strong>Google.</strong></p>
+    <p>E voce e uma das privilegiadas a ter esse acesso!</p>
+    <span class="timestamp">agora</span>
+  </div>
+
+  <div class="bubble">
+    <p>Isso e como ter um caixa eletronico particular dentro do seu celular.</p>
+    <p>Com alguns cliques voce escolhe uma atividadezinha simples online do Google, ou outra empresa, conlui ela em alguns minutos e pronto, recebe um <strong>PIX de R$300</strong> na conta.</p>
+    <p>A Jessica comecou sem acreditar muito... e em exatos 38 minutos ja viu o primeiro PIX caindo na conta dela.</p>
+    <span class="timestamp">agora</span>
+  </div>
+
+  <div class="bubble">
+    <img src="https://raw.githubusercontent.com/ThiagosenaSK8/thumbs/refs/heads/main/rec_ira/04.jpg" alt="Resultados Jessica" loading="lazy">
+    <p>E exatamente isso que esta fazendo pessoas comuns como <strong>VOCE</strong> ganhar <strong>R$3.000, R$5.000</strong> e ate <strong>R$7.000</strong> do <strong>Google</strong> em um unico mes sem precisar sair de casa, aparecer ou apostar, nada disso. ❌</p>
+    <p>Agora voce escolhe de que lado vai querer ficar: do lado de quem rala pra caramba e nunca e reconhecida?</p>
+    <p>Ou do lado de quem esta enriquecendo na internet com os <strong>Super Salarios do Google</strong> pra conquistar a tao sonhada liberdade e seguranca?</p>
+    <p>Acho que essa e a escolha mais facil de se fazer ne nao!</p>
+    <span class="timestamp">agora</span>
+  </div>
+
+  <div class="bubble">
+    <p>Ah... e lembre-se que voce tem a <strong>Garantia Imperio 730</strong> - Ou seja, pode testar por 2 ANOS inteirinhos, SEM RISCO nenhum. 😉</p>
+    <p>➡️ <em>Clique no link abaixo para garantir seu acesso resgatando o desconto</em></p>
+    <span class="timestamp">agora</span>
+  </div>
+</div>
+
+<div class="opt-out">
+  Nao quer mais receber mensagens? Responda SAIR no WhatsApp
+</div>
+
+<div class="sticky-cta">
+  <a href="https://imperiodarenda.com/pix2/cupom38OFF" class="cta-btn">🎁 GARANTIR MEU DESCONTO DE 38%</a>
+</div>
+
+<script>
+(function(){
+  var params = new URLSearchParams(window.location.search);
+  var nome = params.get('nome') || 'amiga';
+  document.getElementById('nome-greeting').textContent = nome;
+  var nomes = document.querySelectorAll('.nome-replace');
+  for(var i=0;i<nomes.length;i++) nomes[i].textContent = nome;
+})();
+</script>
+</body>
+</html>
